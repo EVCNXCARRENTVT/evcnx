@@ -98,15 +98,32 @@
   /* sign-in for staff pages */
   let session = null;
   const T = (th, en) => (document.documentElement.lang === 'en' ? en : th);
+  function thai(m) {
+    m = String(m || ''); if (document.documentElement.lang === 'en') return m;
+    let x;
+    if ((x = m.match(/only request this after (\d+) seconds?/i))) return `เพื่อความปลอดภัย รอ ${x[1]} วินาทีแล้วกดใหม่อีกครั้ง`;
+    if (/rate limit/i.test(m)) return 'ส่งอีเมลบ่อยเกินไป ระบบให้ส่งได้ไม่กี่ครั้งต่อชั่วโมง รอสักพักแล้วลองใหม่';
+    if (/invalid login credentials/i.test(m)) return 'อีเมลหรือรหัสผ่านไม่ถูกต้อง';
+    if (/email not confirmed/i.test(m)) return 'ยังไม่ได้ยืนยันอีเมล เปิดอีเมลแล้วกดลิงก์ยืนยันก่อน';
+    if (/already registered|already been registered|already exists/i.test(m)) return 'อีเมลนี้มีบัญชีแล้ว กด "มีบัญชีแล้ว? เข้าสู่ระบบ"';
+    if (/password should be at least|weak password/i.test(m)) return 'รหัสผ่านสั้นเกินไป ใช้อย่างน้อย 6 ตัว';
+    if (/invalid format|invalid email|validate email/i.test(m)) return 'รูปแบบอีเมลไม่ถูกต้อง';
+    if (/signups not allowed|signup.*disabled/i.test(m)) return 'ตอนนี้ปิดการสมัครใหม่อยู่ ติดต่อเจ้าของร้าน';
+    if (/fetch|network/i.test(m)) return 'เชื่อมต่ออินเทอร์เน็ตไม่ได้ ลองใหม่อีกครั้ง';
+    return m;
+  }
   function loginBox() {
     return new Promise(done => {
       const w = document.createElement('div');
       w.id = 'evLogin';
-      w.innerHTML = `<style>#evLogin{position:fixed;inset:0;z-index:50;background:#1f3fe0;display:grid;place-items:center;padding:20px;font:16px/1.5 "Noto Sans Thai","Noto Sans Lao",system-ui,sans-serif;overflow:auto}
+      w.innerHTML = `<style>#evLogin,#evLogin *{color-scheme:light}#evLogin{position:fixed;inset:0;z-index:50;background:#1f3fe0;display:grid;place-items:center;padding:20px;font:16px/1.5 "Noto Sans Thai","Noto Sans Lao",system-ui,sans-serif;overflow:auto}
 #evLogin form{background:#fff;color:#0e1220;border-radius:24px;padding:26px 22px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 #evLogin h1{font:700 26px "Prompt","Noto Sans Thai",sans-serif;margin:8px 0 2px}#evLogin p{color:#5c6478;margin:0 0 14px;font-size:15px}
 #evLogin label{display:block;font-size:14px;font-weight:600;color:#5c6478;margin:12px 0 5px}
-#evLogin input{width:100%;box-sizing:border-box;font:inherit;min-height:48px;padding:10px 14px;border-radius:14px;border:1.5px solid #e2e6ef;background:#f3f5fa}
+#evLogin input{width:100%;box-sizing:border-box;font:inherit;min-height:48px;padding:10px 14px;border-radius:14px;border:1.5px solid #e2e6ef;background:#f3f5fa;color:#0e1220;-webkit-text-fill-color:#0e1220;caret-color:#1f3fe0}
+#evLogin input::placeholder{color:#8a91a3;-webkit-text-fill-color:#8a91a3}#evLogin input:focus{outline:3px solid #c6f432;border-color:#1f3fe0;background:#fff}
+#evLogin input:-webkit-autofill,#evLogin input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 40px #eef2ff inset;-webkit-text-fill-color:#0e1220}
+#evLogin .pw{position:relative}#evLogin .pw input{padding-right:64px}#evLogin .pw button{position:absolute;right:6px;top:6px;width:auto;min-height:36px;margin:0;padding:0 10px;background:#e4e9ff;color:#1f3fe0;font-size:13px;border-radius:10px}
 #evLogin button{width:100%;margin-top:16px;min-height:50px;border:0;border-radius:14px;background:#1f3fe0;color:#fff;font:600 16px inherit;cursor:pointer}
 #evLogin .alt{background:#f3f5fa;color:#0e1220;margin-top:10px}#evLogin .msg{min-height:22px;margin-top:10px;font-size:14px;color:#c4202a}
 #evLogin i{width:44px;height:44px;border-radius:13px;background:#c6f432;display:grid;place-items:center}</style>
@@ -114,11 +131,12 @@
 <h1>EVCNX ${T('ทีมงาน', 'Team')}</h1><p id="evLT">${T('เข้าสู่ระบบด้วยอีเมลและรหัสของคุณ', 'Sign in with your email and password')}</p>
 <div id="evNameW" hidden><label for="evName">${T('ชื่อเล่น / ชื่อที่ทีมเห็น', 'Your name')}</label><input id="evName" autocomplete="name"></div>
 <label for="evEmail">${T('อีเมล', 'Email')}</label><input id="evEmail" type="email" autocomplete="email" required>
-<label for="evPass">${T('รหัสผ่าน (อย่างน้อย 6 ตัว)', 'Password (6+ characters)')}</label><input id="evPass" type="password" autocomplete="current-password" minlength="6" required>
+<label for="evPass">${T('รหัสผ่าน (อย่างน้อย 6 ตัว)', 'Password (6+ characters)')}</label><div class="pw"><input id="evPass" type="password" autocomplete="current-password" minlength="6" required><button type="button" id="evEye">${T('ดูรหัส', 'Show')}</button></div>
 <button type="submit" id="evGo">${T('เข้าสู่ระบบ', 'Sign in')}</button><button type="button" class="alt" id="evSw">${T('ยังไม่มีบัญชี? สร้างรหัสของฉัน', 'No account? Create mine')}</button>
 <button type="button" class="alt" id="evFg">${T('ลืมรหัสผ่าน', 'Forgot password')}</button><div class="msg" id="evMsg" role="status"></div></form>`;
       document.body.appendChild(w);
-      let up = false; const $ = i => w.querySelector('#' + i), msg = (m, ok) => { $('evMsg').textContent = m; $('evMsg').style.color = ok ? '#0b7a43' : '#c4202a' };
+      let up = false; const $ = i => w.querySelector('#' + i), msg = (m, ok) => { $('evMsg').textContent = ok ? m : thai(m); $('evMsg').style.color = ok ? '#0b7a43' : '#c4202a' };
+      $('evEye').onclick = () => { const p = $('evPass'), h = p.type === 'password'; p.type = h ? 'text' : 'password'; $('evEye').textContent = h ? T('ซ่อน', 'Hide') : T('ดูรหัส', 'Show') };
       $('evSw').onclick = () => { up = !up; $('evNameW').hidden = !up; $('evGo').textContent = up ? T('สร้างบัญชี', 'Create account') : T('เข้าสู่ระบบ', 'Sign in'); $('evSw').textContent = up ? T('มีบัญชีแล้ว? เข้าสู่ระบบ', 'Have an account? Sign in') : T('ยังไม่มีบัญชี? สร้างรหัสของฉัน', 'No account? Create mine'); $('evPass').autocomplete = up ? 'new-password' : 'current-password'; msg('') };
       $('evFg').onclick = async () => { const e = $('evEmail').value.trim(); if (!e) return msg(T('ใส่อีเมลก่อน', 'Enter your email first'));
         const { error } = await sb.auth.resetPasswordForEmail(e, { redirectTo: location.href.split('#')[0] }); msg(error ? error.message : T('ส่งลิงก์ตั้งรหัสใหม่ไปที่อีเมลแล้ว', 'Reset link sent to your email'), !error) };
