@@ -107,6 +107,7 @@ dialog h3{margin:0 0 4px;font-size:21px;font-family:"Prompt",sans-serif;font-wei
 .carx{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;align-items:center}.carx svg{width:88px;height:auto}
 .carx:has(>span:first-child){grid-template-columns:minmax(0,1fr)}.carx>span:first-child{display:none}
 .hm-hero{position:relative;margin:-18px -16px 0;min-height:420px;display:flex;flex-direction:column;justify-content:flex-end;padding:24px 20px 26px;color:#fff;background:var(--pri);border-radius:0 0 30px 30px;overflow:hidden}
+.hm-banner{display:block;width:calc(100% + 32px);margin:-18px -16px 0;height:auto}.hm-short{min-height:0;margin-top:0;border-radius:0 0 30px 30px;padding-top:22px}
 .hm-hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.hm-hero:has(>img)::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,8,2,.1),rgba(0,8,2,.82));z-index:1}
 .hm-hero>*{position:relative;z-index:2}.hm-hero>svg{position:absolute;right:-10px;top:20px;width:92%;z-index:0;opacity:.95}
 .hm-hero h1{font-size:clamp(34px,9vw,48px);margin:0 0 8px;max-width:13ch}.hm-hero p{margin:0 0 16px;color:#d4dcd5;max-width:36ch;font-size:16px}
@@ -485,7 +486,7 @@ const IC={wa:'<svg viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/>
 function rHome(){const h=SHOP(),T=today0(),L=custCars(),hero=S.photos['_shop']?.img,name=h.name||'EVCNX';
  const promos=S.promos.filter(p=>p.active&&(!p.from||p.from<=T)&&(!p.to||p.to>=T));
  const ct=[h.wa?`<a href="https://wa.me/${esc(waNum(h.wa))}">${IC.wa}WhatsApp</a>`:'',h.phone?`<a href="tel:${esc(waNum(h.phone))}">${IC.ph}${esc(h.phone)}</a>`:'',safeUrl(h.fb)?`<a href="${esc(h.fb)}">${IC.fb}Facebook</a>`:'',h.line?(safeUrl(h.line)?`<a href="${esc(h.line)}">${IC.ln}LINE</a>`:`<a href="https://line.me/R/ti/p/~${esc(encodeURIComponent(h.line))}">${IC.ln}LINE ${esc(h.line)}</a>`):'',safeUrl(h.tt)?`<a href="${esc(h.tt)}">${IC.tt}TikTok</a>`:''].filter(Boolean);
- $('#hm').innerHTML=`<div class="hm-hero">${hero?`<img alt="" src="${esc(hero)}">`:document.querySelector('.hero svg').outerHTML}<h1>${esc(h.tag||t('cHero'))}</h1><p>${esc(h.about?h.about.split('\n')[0]:t('cHeroSub'))}</p>
+ $('#hm').innerHTML=`${hero?`<img class="hm-banner" alt="${esc(name)}" src="${esc(hero)}">`:''}<div class="hm-hero${hero?' hm-short':''}">${hero?'':document.querySelector('.hero svg').outerHTML}<h1>${esc(h.tag||t('cHero'))}</h1><p>${esc(h.about?h.about.split('\n')[0]:t('cHeroSub'))}</p>
   <div class="hm-cta"><a class="btn lime" href="#book">${esc(t('bookNow'))} →</a><a class="btn glass" href="#cars">${esc(t('seeCars'))}</a></div></div>
  <div class="hm-sec"><div class="why"><div>${IC.ev}${esc(t('w1'))}</div><div>${IC.car}${esc(t('w2'))}</div><div>${IC.tag}${esc(t('w3'))}</div></div></div>
  ${promos.length?`<div class="hm-sec"><h2>${esc(t('promos'))}</h2>${promos.map(p=>`<div class="promo"><b>${esc(p.title)} −${esc(num(p.pct))}%</b><div>${[p.detail,p.carId?car(p.carId)?.model:'',p.to?t('pTo')+' '+p.to.split('-').reverse().join('/'):''].filter(Boolean).map(esc).join(' · ')}</div></div>`).join('')}</div>`:''}
