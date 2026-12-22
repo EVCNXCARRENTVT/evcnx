@@ -250,7 +250,7 @@ rwUntil:['ใช้ได้ถึง','ໃຊ້ໄດ້ເຖິງ','valid u
 rwActive:['ยังไม่ใช้','ຍັງບໍ່ໃຊ້','Unused'],rwUsed:['ใช้แล้ว','ໃຊ້ແລ້ວ','Used'],rwCancel:['ยกเลิกโค้ด','ຍົກເລີກໂຄດ','Cancel code'],rwCopy:['คัดลอกข้อความส่ง WhatsApp','ສຳເນົາຂໍ້ຄວາມ','Copy WhatsApp message'],rwMsg:['ขอบคุณที่เช่ารถกับเรา! รับส่วนลด','ຂອບໃຈທີ່ເຊົ່າລົດກັບເຮົາ! ຮັບສ່ວນຫຼຸດ','Thanks for renting with us! You get'],rwMsg2:['สำหรับการเช่าครั้งหน้า ใส่โค้ดนี้ตอนจองที่','ສຳລັບຄັ້ງໜ້າ ໃສ່ໂຄດນີ້ຕອນຈອງ','off your next rental. Use this code when you book at'],
 rwApplied:['ใช้โค้ด','ໃຊ້ໂຄດ','Code'],rwInvalid:['โค้ดของลูกค้าใช้ไม่ได้แล้ว','ໂຄດໃຊ້ບໍ່ໄດ້ແລ້ວ','Customer code is no longer valid'],rwAsk:['ให้ส่วนลดครั้งหน้ากับลูกค้าคนนี้ไหม?','ໃຫ້ສ່ວນຫຼຸດຄັ້ງໜ້າບໍ?','Give this customer a discount for next time?'],
 zoneL:['ขับรถที่ไหน','ຂັບລົດຢູ່ໃສ','Where will you drive?'],zIn:['ในเวียงจันทน์','ໃນວຽງຈັນ','Within Vientiane'],zOut:['ไปต่างจังหวัด','ໄປຕ່າງແຂວງ','To other provinces'],outP:['ต่างจังหวัด','ຕ່າງແຂວງ','Provinces'],dayRateOut:['ราคา/วัน ต่างจังหวัด (กีบ)','ລາຄາ/ວັນ ຕ່າງແຂວງ (ກີບ)','Day rate, other provinces (kip)'],
-r7:['เช่า 7 วันขึ้นไป','ເຊົ່າ 7 ມື້ຂຶ້ນໄປ','7+ days'],r30:['30 วันขึ้นไป','30 ມື້ຂຶ້ນໄປ','30+ days'],rate7:['ราคา/วัน เมื่อเช่า 7 วันขึ้นไป (กีบ)','ລາຄາ/ມື້ ເຊົ່າ 7 ມື້ຂຶ້ນໄປ (ກີບ)','Day rate for 7+ days (kip)'],rate30:['ราคา/วัน เมื่อเช่า 30 วันขึ้นไป (กีบ)','ລາຄາ/ມື້ ເຊົ່າ 30 ມື້ຂຶ້ນໄປ (ກີບ)','Day rate for 30+ days (kip)'],hiL:['จุดเด่นของรถ (บรรทัดละ 1 ข้อ)','ຈຸດເດັ່ນ (ແຖວລະ 1 ຂໍ້)','Highlights (one per line)'],
+r7:['เช่า 7 วันขึ้นไป (ขับได้ทุกที่)','ເຊົ່າ 7 ມື້ຂຶ້ນໄປ','7+ days'],r30:['30 วันขึ้นไป','30 ມື້ຂຶ້ນໄປ','30+ days'],rate7:['ราคา/วัน เมื่อเช่า 7 วันขึ้นไป (กีบ)','ລາຄາ/ມື້ ເຊົ່າ 7 ມື້ຂຶ້ນໄປ (ກີບ)','Day rate for 7+ days (kip)'],rate30:['ราคา/วัน เมื่อเช่า 30 วันขึ้นไป (กีบ)','ລາຄາ/ມື້ ເຊົ່າ 30 ມື້ຂຶ້ນໄປ (ກີບ)','Day rate for 30+ days (kip)'],hiL:['จุดเด่นของรถ (บรรทัดละ 1 ข้อ)','ຈຸດເດັ່ນ (ແຖວລະ 1 ຂໍ້)','Highlights (one per line)'],
 updCar:['อัปเดตรถ','ອັບເດດລົດ','Update car'],hi:['สวัสดี','ສະບາຍດີ','Hi'],
 };
 let LI=0;try{LI=Math.max(0,['th','lo','en'].indexOf(localStorage.getItem('evcnx-lang')||'th'))}catch(e){}
@@ -417,7 +417,7 @@ document.addEventListener('change',async e=>{const s=e.target.closest('[data-rol
 
 const today0=()=>todayS();
 const promoFor=c=>{const T=today0();return S.promos.filter(p=>p.active&&(!p.carId||p.carId===c?.id)&&(!p.from||p.from<=T)&&(!p.to||p.to>=T)).sort((a,b)=>num(b.pct)-num(a.pct))[0]||null};
-const rateOf=(c,z,d)=>{if(z==='out'&&num(c?.dayRateOut))return num(c.dayRateOut);const n=num(d);if(n>=30&&num(c?.rate30))return num(c.rate30);if(n>=7&&num(c?.rate7))return num(c.rate7);return num(c?.dayRate)};
+const rateOf=(c,z,d)=>{const n=num(d);if(n>=30&&num(c?.rate30))return num(c.rate30);if(n>=7&&num(c?.rate7))return num(c.rate7);if(z==='out'&&num(c?.dayRateOut))return num(c.dayRateOut);return num(c?.dayRate)};
 const dz=x=>x&&x.start&&x.end&&new Date(x.end)>new Date(x.start)?days(x):0;
 const disc=(c,x)=>{const p=promoFor(c);return p?Math.round(days(x)*num(x.dayRate??c.dayRate)*num(p.pct)/100):0};
 const pic=c=>S.photos[c.id]?.img;
