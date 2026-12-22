@@ -155,12 +155,17 @@
     if (SITE !== 'staff') return;
     const { data } = await sb.auth.getSession(); session = data.session;
     if (!session) await loginBox();
-    sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_OUT') location.reload(); if (ev === 'PASSWORD_RECOVERY') { const np = window.prompt(T('ตั้งรหัสผ่านใหม่ (อย่างน้อย 6 ตัว)', 'New password (6+ characters)')); if (np) sb.auth.updateUser({ password: np }).then(r => alert(r.error ? r.error.message : T('ตั้งรหัสใหม่แล้ว', 'Password updated'))) } session = s || session });
+    sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_OUT') location.reload(); if (ev === 'PASSWORD_RECOVERY') { const np = window.prompt(T('ตั้งรหัสผ่านใหม่ (อย่างน้อย 6 ตัว)', 'New password (6+ characters)')); if (np) sb.auth.updateUser({ password: np }).then(r => alert(r.error ? r.error.message : T('ตั้งรหัสใหม่แล้ว', 'Password updated'))) } if (s) session = s });
   }
   window.EV_SIGNOUT = () => sb && sb.auth.signOut();
 
   const user = {
-    async id() { return session ? session.user.id : (LS.get('ev-anon') || (LS.set('ev-anon', rid()), LS.get('ev-anon'))) },
+    async id() {
+      if (!session && SITE === 'staff') { try { const { data } = await sb.auth.getSession(); session = data.session } catch (e) {} }
+      if (!session && SITE === 'staff') { try { const { data } = await sb.auth.getUser(); if (data && data.user) session = { user: data.user } } catch (e) {} }
+      if (!session && SITE === 'staff') { await loginBox() }
+      return session ? session.user.id : (LS.get('ev-anon') || (LS.set('ev-anon', rid()), LS.get('ev-anon')))
+    },
     async profiles(ids) {
       const out = {}; if (!session) { return out }
       const { data } = await sb.from('docs').select('id,data').eq('coll', 'team').in('id', ids);
