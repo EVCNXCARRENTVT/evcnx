@@ -4,9 +4,9 @@
 
 | หน้า | ใครใช้ | ลิงก์ (หลังขึ้น GitHub Pages) |
 |---|---|---|
-| `index.html` | ลูกค้า ไม่ต้องสมัคร ดูรถ ดูโปร จองเอง เช็กสถานะ | `https://ชื่อ.github.io/evcnx/` |
-| `staff.html` | ทีมงาน ล็อกอินด้วยอีเมลและรหัสของตัวเอง | `https://ชื่อ.github.io/evcnx/staff.html` |
-| `office.html` | ระบบหลังบ้านเต็ม (รายงาน รายจ่าย เงินประกัน) | `https://ชื่อ.github.io/evcnx/office.html` |
+| `index.html` | ลูกค้า ไม่ต้องสมัคร ดูรถ ดูโปร จองเอง เช็กสถานะ | `https://evcnxcarrentvt.github.io/evcnx/` |
+| `staff.html` | ทีมงาน ล็อกอินด้วยอีเมลและรหัสของตัวเอง | `https://evcnxcarrentvt.github.io/evcnx/staff.html` |
+| `office.html` | ระบบหลังบ้านเต็ม (รายงาน รายจ่าย เงินประกัน) | `https://evcnxcarrentvt.github.io/evcnx/office.html` |
 
 ## ขั้นที่ 1: สร้างฐานข้อมูล Supabase (ฟรี)
 
