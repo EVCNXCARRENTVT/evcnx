@@ -14,7 +14,7 @@
 2. เปิดไฟล์ `supabase/schema.sql` หาบรรทัดที่เขียนว่า `YOUR_EMAIL@example.com` แล้วเปลี่ยนเป็น **อีเมลของเจ้าของ** (คนนี้จะได้เป็น "เจ้าของ" อัตโนมัติตอนล็อกอินครั้งแรก)
 3. ใน Supabase ไปที่ **SQL Editor > New query** วางทั้งไฟล์ `schema.sql` แล้วกด **Run**
 4. ทำแบบเดียวกันกับไฟล์ `supabase/seed.sql` (ย้ายข้อมูลรถ ลูกค้า การจอง และอัตราแลกเปลี่ยนจากระบบเดิม)
-5. ไปที่ **Authentication > Sign In / Providers > Email** ให้เปิด Email ไว้ ถ้าไม่อยากให้ทีมต้องกดยืนยันอีเมล ให้ปิด **Confirm email**
+5. ไปที่ **Authentication > Sign In / Providers > Email** ให้เปิด Email ไว้ และ**เปิด Confirm email ไว้จนกว่าเจ้าของจะล็อกอินครั้งแรก** (กันคนอื่นสมัครด้วยอีเมลเจ้าของก่อน) หลังจากนั้นจะปิดก็ได้
 6. ไปที่ **Project Settings > API** คัดลอก **Project URL** และ **anon / publishable key** มาใส่ในไฟล์ `site/config.js`
 
 > ห้ามใส่ `service_role` key ในเว็บเด็ดขาด ใช้แค่ anon key เท่านั้น

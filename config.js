@@ -1,6 +1,6 @@
-/* ใส่ค่าจาก Supabase: Project Settings > API (Project URL และ anon / publishable key)
-   สองค่านี้เปิดเผยในเว็บได้ ความปลอดภัยของข้อมูลอยู่ที่สิทธิ์ในฐานข้อมูล (schema.sql) */
+/* ค่าจาก Supabase (Project URL และ publishable key) เปิดเผยในเว็บได้
+   ความปลอดภัยของข้อมูลอยู่ที่สิทธิ์ในฐานข้อมูล */
 window.EV_CONFIG = {
-  url: 'YOUR_SUPABASE_URL',
-  key: 'YOUR_SUPABASE_ANON_KEY'
+  url: 'https://swghigicvhcveoluhiwj.supabase.co',
+  key: 'sb_publishable_Sdz-req8lNW1kUhOBc7NCw_o_h4u1Nc'
 };
