@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th"><head><script>window.EV_SITE="customer"</script><script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script><script src="evdb.js"></script><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b0d0c"><link rel="icon" href="icon.svg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="th"><head><script>window.EV_SITE="customer"</script><script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script><script src="evdb.js"></script><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b0d0c"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>EVCNX เช่ารถไฟฟ้า เวียงจันทน์</title>
 <meta name="claude:search" content="Mobile app for a self-drive electric car rental company with two modes. Staff see today's pick-ups and returns, hand over and check in cars with battery and odometer, take payments and approve booking requests. Customers browse EV cars with range and daily price, send a booking request and follow its status. Cobalt header, lime battery bars, bottom tab bar.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,7 +17,7 @@ header{background:var(--pri);color:#fff;padding:12px 16px 14px;position:sticky;t
 #lang{order:2}#office,#modeB{order:3;flex:1 1 40%;background:rgba(255,255,255,.14)}#office:not([hidden])~#lang,#modeB:not([hidden])~#lang{order:2}
 .brand{display:flex;align-items:center;gap:10px;margin-right:auto}
 .brand i{width:40px;height:40px;border-radius:50%;background:#000;display:grid;place-items:center;flex:none}
-.brand{flex:1 1 auto}.brand b{white-space:nowrap;font-size:21px;font-weight:700;letter-spacing:.3px;line-height:1}.brand small{display:block;font-size:12px;font-weight:500;opacity:.8;margin-top:3px;font-family:"Noto Sans Thai","Noto Sans Lao",sans-serif}
+.brand{flex:1 1 auto}.brand .logo{height:34px;width:auto;display:block}.brand .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.brand>small{font-size:12px;opacity:.8;align-self:flex-end;margin-bottom:1px}.brand b{white-space:nowrap;font-size:21px;font-weight:700;letter-spacing:.3px;line-height:1}.brand small{display:block;font-size:12px;font-weight:500;opacity:.8;margin-top:3px;font-family:"Noto Sans Thai","Noto Sans Lao",sans-serif}
 header select,header button,header .btn{white-space:nowrap;flex:none;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:99px;min-height:38px;height:38px;padding:0 12px;font:inherit;font-size:14px;font-weight:600;width:auto}
 header select option{color:#000}
 .hello{display:none}
@@ -125,7 +125,7 @@ dialog h3{margin:0 0 4px;font-size:21px;font-family:"Prompt",sans-serif;font-wei
 .fleetc{display:block;width:100%;text-align:start;color:var(--ink);font-weight:400;min-height:0}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}button:active{transform:none}}
 </style></head><body>
-<header><div class="hb"><div class="brand"><i class="logo"><svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#000" stroke="#7ed957" stroke-width="1.5"/><text x="32" y="36" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="15" textLength="46" lengthAdjust="spacingAndGlyphs"><tspan fill="#7ed957">EV</tspan><tspan fill="#fff">CNX</tspan></text><path d="M12 41h40" stroke="#7ed957" stroke-width=".6"/><text x="32" y="47" text-anchor="middle" font-family="Arial,sans-serif" font-size="4.6" fill="#cfd6cf" textLength="30" lengthAdjust="spacing">VIENTIANE</text></svg></i><b><span style="color:var(--lime)">EV</span>CNX<small id="modeL"></small></b></div>
+<header><div class="hb"><div class="brand"><img class="logo" src="logo-wide.png" alt="EVCNX Vientiane" height="34"><b class="sr">EVCNX</b><small id="modeL"></small></div>
 <a id="office" class="btn" href="office.html" hidden data-i="office"></a><button id="modeB" hidden></button>
 <select id="lang" aria-label="ภาษา / ພາສາ / Language"><option value="th">ไทย</option><option value="lo">ລາວ</option><option value="en">English</option></select></div>
 <div class="hello" id="hello"></div></header>

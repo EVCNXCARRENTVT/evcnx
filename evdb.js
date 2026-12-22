@@ -126,8 +126,8 @@
 #evLogin .pw{position:relative}#evLogin .pw input{padding-right:64px}#evLogin .pw button{position:absolute;right:6px;top:6px;width:auto;min-height:36px;margin:0;padding:0 10px;background:#e4e9ff;color:#0b0d0c;font-size:13px;border-radius:10px}
 #evLogin button{width:100%;margin-top:16px;min-height:50px;border:0;border-radius:14px;background:#0b0d0c;color:#fff;font:600 16px inherit;cursor:pointer}
 #evLogin .alt{background:#f3f5fa;color:#0e1220;margin-top:10px}#evLogin .msg{min-height:22px;margin-top:10px;font-size:14px;color:#c4202a}
-#evLogin i{width:56px;height:56px;border-radius:50%;background:#000;display:grid;place-items:center}</style>
-<form><i><img src="icon.svg" alt="EVCNX" width="56" height="56"></i>
+#evLogin i{width:max-content;padding:10px 16px;border-radius:14px;background:#000;display:grid;place-items:center}</style>
+<form><i><img src="logo-wide.png" alt="EVCNX Vientiane" height="40"></i>
 <h1>EVCNX ${T('ทีมงาน', 'Team')}</h1><p id="evLT">${T('เข้าสู่ระบบด้วยอีเมลและรหัสของคุณ', 'Sign in with your email and password')}</p>
 <div id="evNameW" hidden><label for="evName">${T('ชื่อเล่น / ชื่อที่ทีมเห็น', 'Your name')}</label><input id="evName" autocomplete="name"></div>
 <label for="evEmail">${T('อีเมล', 'Email')}</label><input id="evEmail" type="email" autocomplete="email" required>
