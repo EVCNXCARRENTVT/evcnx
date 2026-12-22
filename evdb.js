@@ -1,0 +1,165 @@
+/* EVCNX: connects the pages to Supabase with the same small database API the pages
+   were written for (collection/doc/get/set/update/delete/onSnapshot), so the page code
+   stays the same. Data lives in one table, public.docs (coll, id, data jsonb).
+   window.EV_SITE = 'customer' (anyone, no sign-in) or 'staff' (sign-in required). */
+(function () {
+  const C = window.EV_CONFIG || {};
+  const SITE = window.EV_SITE || 'customer';
+  const ok = C.url && C.key && !/YOUR_/.test(C.url + C.key) && window.supabase;
+  const sb = ok ? window.supabase.createClient(C.url, C.key) : null;
+  window.EV_SB = sb;
+
+  const LS = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null') } catch (e) { return null } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} }
+  };
+  const rid = () => (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '').slice(0, 20) : Math.random().toString(36).slice(2) + Date.now().toString(36));
+  const err = e => { const x = new Error(e && e.message || 'Error'); x.code = (e && (e.code === '42501' || /row-level security|permission/i.test(e.message || ''))) ? 'permission_denied' : (e && e.code) || 'unknown'; return x };
+  const split = p => { const a = String(p).split('/'); return { coll: a.slice(0, -1).join('/'), id: a[a.length - 1] } };
+  const snapOf = rows => ({ metadata: { fromCache: false }, size: rows.length, empty: !rows.length, docs: rows.map(r => ({ id: r.id, exists: true, data: () => r.data || {} })) });
+  const docSnap = r => ({ id: r && r.id, exists: !!r, metadata: { fromCache: false }, data: () => (r && r.data) || undefined });
+
+  /* realtime: one channel, listeners per collection */
+  const L = {}; let chan = null;
+  const fire = c => { (L[c] || []).forEach(f => f()); };
+  function listen(coll, fn) {
+    (L[coll] = L[coll] || new Set()).add(fn);
+    if (!chan && sb) {
+      chan = sb.channel('docs-all').on('postgres_changes', { event: '*', schema: 'public', table: 'docs' }, p => {
+        const c = (p.new && p.new.coll) || (p.old && p.old.coll);
+        if (c) fire(c); else Object.keys(L).forEach(fire);
+      }).subscribe();
+      setInterval(() => Object.keys(L).forEach(fire), 60000); /* safety refresh */
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) Object.keys(L).forEach(fire) });
+    }
+    return () => L[coll].delete(fn);
+  }
+  const debounce = f => { let t; return () => { clearTimeout(t); t = setTimeout(f, 120) } };
+
+  function query(coll, opt) {
+    const q = {
+      orderBy(f, dir) { return query(coll, { ...opt, order: [f, dir] }) },
+      limit(n) { return query(coll, { ...opt, limit: n }) },
+      where() { return q },
+      async get() {
+        let r = sb.from('docs').select('id,data').eq('coll', coll);
+        if (opt.order) r = r.order('data->>' + opt.order[0], { ascending: opt.order[1] !== 'desc' });
+        r = r.limit(opt.limit || 5000);
+        const { data, error } = await r; if (error) throw err(error); return snapOf(data || []);
+      },
+      onSnapshot(cb, onErr) {
+        const run = debounce(() => q.get().then(cb, e => onErr && onErr(e)));
+        run(); return listen(coll, run);
+      },
+      doc(id) { return docRef(coll + '/' + (id || rid())) }
+    };
+    return q;
+  }
+
+  /* a customer (not signed in) sends requests; reading one back needs its id and phone */
+  const anonReq = coll => SITE === 'customer' && coll === 'requests';
+
+  function docRef(path) {
+    const { coll, id } = split(path);
+    const d = {
+      id, path,
+      async get() {
+        if (anonReq(coll)) {
+          const m = LS.get('ev-req'); if (!m) return docSnap(null);
+          const { data, error } = await sb.rpc('get_request', { rid: m.id, ph: m.phone });
+          if (error) throw err(error); return docSnap(data ? { id: m.id, data } : null);
+        }
+        const { data, error } = await sb.from('docs').select('id,data').eq('coll', coll).eq('id', id).maybeSingle();
+        if (error) throw err(error); return docSnap(data);
+      },
+      async set(v) {
+        if (anonReq(coll)) {
+          const nid = rid(); const { error } = await sb.from('docs').insert({ coll, id: nid, data: v });
+          if (error) throw err(error); LS.set('ev-req', { id: nid, phone: v.phone || '' }); fire(coll); return;
+        }
+        const { error } = await sb.from('docs').upsert({ coll, id, data: v }); if (error) throw err(error); fire(coll);
+      },
+      async update(v) {
+        const { data, error } = await sb.rpc('doc_patch', { c: coll, i: id, patch: v });
+        if (error) throw err(error); if (data === false) throw err({ message: 'Not found' }); fire(coll);
+      },
+      async delete() { const { error } = await sb.from('docs').delete().eq('coll', coll).eq('id', id); if (error) throw err(error); fire(coll); },
+      onSnapshot(cb, onErr) {
+        const run = debounce(() => d.get().then(cb, e => onErr && onErr(e)));
+        run(); const off = listen(coll, run);
+        const iv = anonReq(coll) ? setInterval(run, 30000) : null;
+        return () => { off(); iv && clearInterval(iv) };
+      }
+    };
+    return d;
+  }
+  const db = { collection: c => query(c, {}), doc: docRef };
+
+  /* sign-in for staff pages */
+  let session = null;
+  const T = (th, en) => (document.documentElement.lang === 'en' ? en : th);
+  function loginBox() {
+    return new Promise(done => {
+      const w = document.createElement('div');
+      w.id = 'evLogin';
+      w.innerHTML = `<style>#evLogin{position:fixed;inset:0;z-index:50;background:#1f3fe0;display:grid;place-items:center;padding:20px;font:16px/1.5 "Noto Sans Thai","Noto Sans Lao",system-ui,sans-serif;overflow:auto}
+#evLogin form{background:#fff;color:#0e1220;border-radius:24px;padding:26px 22px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+#evLogin h1{font:700 26px "Prompt","Noto Sans Thai",sans-serif;margin:8px 0 2px}#evLogin p{color:#5c6478;margin:0 0 14px;font-size:15px}
+#evLogin label{display:block;font-size:14px;font-weight:600;color:#5c6478;margin:12px 0 5px}
+#evLogin input{width:100%;box-sizing:border-box;font:inherit;min-height:48px;padding:10px 14px;border-radius:14px;border:1.5px solid #e2e6ef;background:#f3f5fa}
+#evLogin button{width:100%;margin-top:16px;min-height:50px;border:0;border-radius:14px;background:#1f3fe0;color:#fff;font:600 16px inherit;cursor:pointer}
+#evLogin .alt{background:#f3f5fa;color:#0e1220;margin-top:10px}#evLogin .msg{min-height:22px;margin-top:10px;font-size:14px;color:#c4202a}
+#evLogin i{width:44px;height:44px;border-radius:13px;background:#c6f432;display:grid;place-items:center}</style>
+<form><i><svg width="24" height="24" viewBox="0 0 34 34"><path d="M19 4 8 19h7l-2 11 12-16h-7z" fill="#1f3fe0"/></svg></i>
+<h1>EVCNX ${T('ทีมงาน', 'Team')}</h1><p id="evLT">${T('เข้าสู่ระบบด้วยอีเมลและรหัสของคุณ', 'Sign in with your email and password')}</p>
+<div id="evNameW" hidden><label for="evName">${T('ชื่อเล่น / ชื่อที่ทีมเห็น', 'Your name')}</label><input id="evName" autocomplete="name"></div>
+<label for="evEmail">${T('อีเมล', 'Email')}</label><input id="evEmail" type="email" autocomplete="email" required>
+<label for="evPass">${T('รหัสผ่าน (อย่างน้อย 6 ตัว)', 'Password (6+ characters)')}</label><input id="evPass" type="password" autocomplete="current-password" minlength="6" required>
+<button type="submit" id="evGo">${T('เข้าสู่ระบบ', 'Sign in')}</button><button type="button" class="alt" id="evSw">${T('ยังไม่มีบัญชี? สร้างรหัสของฉัน', 'No account? Create mine')}</button>
+<button type="button" class="alt" id="evFg">${T('ลืมรหัสผ่าน', 'Forgot password')}</button><div class="msg" id="evMsg" role="status"></div></form>`;
+      document.body.appendChild(w);
+      let up = false; const $ = i => w.querySelector('#' + i), msg = (m, ok) => { $('evMsg').textContent = m; $('evMsg').style.color = ok ? '#0b7a43' : '#c4202a' };
+      $('evSw').onclick = () => { up = !up; $('evNameW').hidden = !up; $('evGo').textContent = up ? T('สร้างบัญชี', 'Create account') : T('เข้าสู่ระบบ', 'Sign in'); $('evSw').textContent = up ? T('มีบัญชีแล้ว? เข้าสู่ระบบ', 'Have an account? Sign in') : T('ยังไม่มีบัญชี? สร้างรหัสของฉัน', 'No account? Create mine'); $('evPass').autocomplete = up ? 'new-password' : 'current-password'; msg('') };
+      $('evFg').onclick = async () => { const e = $('evEmail').value.trim(); if (!e) return msg(T('ใส่อีเมลก่อน', 'Enter your email first'));
+        const { error } = await sb.auth.resetPasswordForEmail(e, { redirectTo: location.href.split('#')[0] }); msg(error ? error.message : T('ส่งลิงก์ตั้งรหัสใหม่ไปที่อีเมลแล้ว', 'Reset link sent to your email'), !error) };
+      w.querySelector('form').onsubmit = async e => {
+        e.preventDefault(); $('evGo').disabled = true; msg('');
+        const email = $('evEmail').value.trim(), password = $('evPass').value;
+        const r = up ? await sb.auth.signUp({ email, password, options: { data: { name: $('evName').value.trim() } } }) : await sb.auth.signInWithPassword({ email, password });
+        $('evGo').disabled = false;
+        if (r.error) return msg(r.error.message);
+        if (!r.data.session) return msg(T('สร้างบัญชีแล้ว เปิดอีเมลเพื่อยืนยัน แล้วกลับมาเข้าสู่ระบบ', 'Account created. Confirm from your email, then sign in'), 1);
+        session = r.data.session; w.remove(); done();
+      };
+    });
+  }
+  async function ensureSession() {
+    if (SITE !== 'staff') return;
+    const { data } = await sb.auth.getSession(); session = data.session;
+    if (!session) await loginBox();
+    sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_OUT') location.reload(); if (ev === 'PASSWORD_RECOVERY') { const np = window.prompt(T('ตั้งรหัสผ่านใหม่ (อย่างน้อย 6 ตัว)', 'New password (6+ characters)')); if (np) sb.auth.updateUser({ password: np }).then(r => alert(r.error ? r.error.message : T('ตั้งรหัสใหม่แล้ว', 'Password updated'))) } session = s || session });
+  }
+  window.EV_SIGNOUT = () => sb && sb.auth.signOut();
+
+  const user = {
+    async id() { return session ? session.user.id : (LS.get('ev-anon') || (LS.set('ev-anon', rid()), LS.get('ev-anon'))) },
+    async profiles(ids) {
+      const out = {}; if (!session) { return out }
+      const { data } = await sb.from('docs').select('id,data').eq('coll', 'team').in('id', ids);
+      (data || []).forEach(r => out[r.id] = { name: (r.data && r.data.name) || '' });
+      ids.forEach(i => { if (!out[i] && i === session.user.id) out[i] = { name: (session.user.user_metadata && session.user.user_metadata.name) || session.user.email.split('@')[0] } });
+      return out;
+    }
+  };
+
+  let ready = null;
+  const boot = () => ready || (ready = (async () => { if (!sb) return false; await ensureSession(); return true })());
+  window.claude = {
+    async use(name) {
+      if (!(await boot())) return null;
+      if (name === 'db') return db;
+      if (name === 'user') return user;
+      return null;
+    }
+  };
+})();

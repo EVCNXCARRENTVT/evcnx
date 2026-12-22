@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="th"><head><script>window.EV_SITE="staff"</script><script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script><script src="evdb.js"></script><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f3fe0"><link rel="icon" href="icon.svg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EVCNX ระบบจัดการ</title>
+<meta name="claude:search" content="Back-office web app for a self-drive electric car rental company. Staff manage the fleet with battery levels and service dates, customers and driving licences, bookings with handover and return, payments, per-rental expenses and profit, deposit refunds, and owner reports with team activity. Cobalt header, lime battery bars, card board of cars and clean tables, in Thai, Lao and English. Similar to a car rental management system or fleet admin dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;600;700&family=Noto+Sans+Thai:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exact work tool for a rental desk; numbers first, no decoration.
+   IDEA: the depot's key board: every car hangs as a card with its charge gauge.
+   PICTURE: fleet board of cars with big plates and lime battery gauges.
+   COLOUR and TYPE: cobalt band, ink on white, electric lime for charge; Noto Sans Thai/Lao.
+   LAYOUT: band header + tabs, KPI row, fleet board beside today's desk list; tables below. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0f16);--card:light-dark(#f5f6f8,#151a24);--ink:light-dark(#12151c,#e9ecf3);--mute:light-dark(#5b6272,#9aa2b5);--line:light-dark(#e1e4ea,#262d3b);--pri:#2141d8;--pri2:light-dark(#2141d8,#8096ff);--lime:#c8f23a;--ok:light-dark(#0f7a45,#4fd18b);--warn:light-dark(#a85800,#ffb455);--bad:light-dark(#c0262d,#ff7070)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans Thai","Noto Sans Lao",system-ui,sans-serif;overflow-x:clip}
+:lang(lo) body,html[lang=lo] body{font-family:"Noto Sans Lao","Noto Sans Thai",system-ui,sans-serif}
+.top{background:var(--pri);color:#fff;padding:14px max(4vw,16px) 0}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1240px;margin:auto}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand b{font-size:26px;font-weight:800;letter-spacing:.5px}.brand span{opacity:.8;font-size:14px}
+.top select{background:#1730b0;color:#fff;border:1px solid #4b63e6;border-radius:8px;height:40px;padding:0 10px;font:inherit;font-size:15px}
+.tabs{display:flex;gap:4px;max-width:1240px;margin:10px auto 0;overflow-x:auto}
+.tabs a{flex:none;color:#dfe5ff;text-decoration:none;padding:11px 16px;border-radius:10px 10px 0 0;font-weight:600;font-size:15px}
+.tabs a.on{background:var(--bg);color:var(--ink)}
+.tabs a:focus-visible{outline:2px solid var(--lime)}
+main{max-width:1240px;margin:auto;padding:22px max(4vw,16px) 40px}
+.view{display:none}.view.on{display:block}
+h1{font-size:32px;line-height:1.1;margin:0 0 4px;text-wrap:balance}
+h2{font-size:20px;margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+.note{max-width:1240px;margin:12px auto 0;padding:10px 14px;border-radius:10px;background:light-dark(#fff4e0,#3a2a10);color:var(--warn);font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:20px}
+.kpi{background:var(--card);border-radius:12px;padding:12px 14px}
+.kpi small{display:block;color:var(--mute);font-size:13px}
+.kpi b{font-size:clamp(22px,3vw,28px);white-space:nowrap}
+.kpi em{font-style:normal;font-size:13px;color:var(--mute);display:block}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.carc{background:var(--card);border-radius:14px;padding:12px 14px;border-top:5px solid var(--st,#888);cursor:pointer;text-align:left;font:inherit;color:inherit;border-left:0;border-right:0;border-bottom:0}
+.carc:focus-visible{outline:2px solid var(--pri2)}
+.plate{font-family:"Noto Sans Lao","Noto Sans Thai",sans-serif;font-weight:700;font-size:20px;white-space:nowrap}
+.carc .m{color:var(--mute);font-size:14px}
+.gauge{height:12px;border-radius:6px;background:light-dark(#dde1e8,#2a3242);margin:10px 0 4px;overflow:hidden}
+.gauge i{display:block;height:100%;border-radius:6px;background:var(--lime)}
+.gauge i.w{background:#ffb020}.gauge i.b{background:#ef4444}
+.gl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap;background:color-mix(in srgb,var(--st,#888) 16%,transparent);color:var(--st,#888)}
+.st-available{--st:var(--ok)}.st-rented,.st-active{--st:var(--pri2)}.st-charging{--st:var(--warn)}.st-maintenance,.st-cancelled{--st:var(--bad)}.st-reserved{--st:#8a5cf6}.st-returned{--st:var(--mute)}
+.panel{background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.list{list-style:none;margin:0;padding:0}.list li{padding:9px 0;border-top:1px solid var(--line);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.list li:first-child{border-top:0}.list .tm{font-weight:700;white-space:nowrap;min-width:4.5em}
+.al-bad{color:var(--bad)}.al-warn{color:var(--warn)}
+.tool{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-height:44px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--pri2);outline-offset:1px}
+.tool input[type=search]{flex:1 1 220px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600}
+button.p{background:var(--pri);color:#fff;border-color:var(--pri)}
+button.s{min-height:36px;padding:0 10px;font-size:14px}
+button.d{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+td .acts{display:flex;gap:6px;flex-wrap:wrap}
+.mini{width:70px;height:8px;border-radius:4px;background:light-dark(#dde1e8,#2a3242);display:inline-block;vertical-align:middle;margin-right:6px;overflow:hidden}.mini i{display:block;height:100%;background:var(--lime)}
+.nw{white-space:nowrap}.mt{color:var(--mute);font-size:13px}
+.hb{margin:6px 0}.hb div{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.hb span.t{display:block;height:14px;background:var(--pri2);border-radius:4px;margin-top:3px}
+.empty{color:var(--mute);padding:18px 0}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0008}
+dialog form{padding:18px 20px}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.fg label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+.fg label.w{grid-column:1/-1}.fg label.cb{flex-direction:row;align-items:center;gap:8px}
+.fg label.cb input{min-height:auto;width:20px;height:20px}
+@media(max-width:520px){.fg{grid-template-columns:minmax(0,1fr)}}
+.calc{background:var(--card);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:15px}
+.dact{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:15px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}.toast.err{background:var(--bad);color:#fff}
+footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 30px;color:var(--mute);font-size:13px}
+pre,.scroll{overflow-x:auto}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}.stack td.n{text-align:start}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<header class="top">
+ <div class="bar">
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#c8f23a"/><path d="M19 5 9 19h7l-2 10 11-15h-7z" fill="#2141d8"/></svg><b>EVCNX</b><span>Vientiane</span></div>
+  <a href="staff.html" style="color:#fff;background:#1730b0;border:1px solid #4b63e6;border-radius:8px;height:40px;display:inline-flex;align-items:center;padding:0 12px;text-decoration:none;font-size:15px;font-weight:600">📱 แอป / App</a><span id="me" style="font-size:14px;opacity:.9"></span><select id="lang" aria-label="Language"><option value="th">ไทย</option><option value="lo">ລາວ</option><option value="en">English</option></select>
+ </div>
+ <nav class="tabs" id="tabs">
+  <a href="#dashboard" data-i="dash">ภาพรวม</a><a href="#cars" data-i="cars">รถ</a><a href="#bookings" data-i="book">การจอง</a><a href="#deposits" data-i="deps">เงินประกัน</a><a href="#customers" data-i="cust">ลูกค้า</a><a href="#reports" data-i="rep">รายงาน</a><a href="#rates" data-i="rates">อัตราแลกเปลี่ยน</a>
+ </nav>
+</header>
+<div id="note" class="note" hidden></div>
+<main>
+ <section class="view" id="v-dashboard">
+  <h1 data-i="hDash">วันนี้ที่ EVCNX</h1><p class="sub" id="dDate"></p>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid2">
+   <div><h2 data-i="fleet">กระดานรถ</h2><div class="board" id="board"></div></div>
+   <div>
+    <div class="panel"><h2 data-i="schedule">งานวันนี้</h2><ul class="list" id="sched"></ul></div>
+    <div class="panel"><h2 data-i="alerts">การแจ้งเตือน</h2><ul class="list" id="alerts"></ul></div>
+   </div>
+  </div>
+ </section>
+ <section class="view" id="v-cars">
+  <h1 data-i="cars">รถ</h1><p class="sub" id="carSub"></p>
+  <div class="tool"><input type="search" id="carQ" data-ph="search" placeholder="ค้นหา"><select id="carF"></select><button class="p" id="addCar" data-i="addCar">+ เพิ่มรถ</button></div>
+  <div class="scroll"><table class="stack" id="carT"></table></div>
+ </section>
+ <section class="view" id="v-bookings">
+  <h1 data-i="book">การจอง</h1><p class="sub" id="bookSub"></p>
+  <div class="tool"><input type="search" id="bkQ" data-ph="search" placeholder="ค้นหา"><select id="bkF"></select><button class="p" id="addBk" data-i="newBook">+ จองใหม่</button><button id="copyAll" data-i="copyOffice">คัดลอกการจองไปออฟฟิศ</button></div>
+  <div class="scroll"><table class="stack" id="bkT"></table></div>
+ </section>
+ <section class="view" id="v-customers">
+  <h1 data-i="cust">ลูกค้า</h1><p class="sub" id="custSub"></p>
+  <div class="tool"><input type="search" id="cuQ" data-ph="search" placeholder="ค้นหา"><button class="p" id="addCu" data-i="addCust">+ เพิ่มลูกค้า</button></div>
+  <div class="scroll"><table class="stack" id="cuT"></table></div>
+ </section>
+ <section class="view" id="v-reports">
+  <h1 data-i="rep">รายงาน</h1><p class="sub" data-i="repSub">รายได้นับจากเงินที่รับจริงในเดือนที่เลือก</p>
+  <div class="tool"><label class="nw"><span data-i="month">เดือน</span> <input type="month" id="mon"></label><button id="copyRep" data-i="copyRep">คัดลอกสรุปส่งเจ้าของ</button></div>
+  <div class="kpis" id="rk"></div>
+  <div class="grid2"><div class="panel"><h2 data-i="byCar">รายได้และการใช้งานรายคัน</h2><div id="rCar"></div></div><div><div class="panel"><h2 data-i="byMethod">ช่องทางชำระเงิน</h2><div id="rMet"></div></div><div class="panel"><h2 data-i="byCost">รายจ่ายตามประเภท</h2><div id="rCost"></div></div></div></div>
+  <div class="grid2"><div class="panel"><h2 data-i="actLog">บันทึกการทำงานล่าสุด</h2><ul class="list" id="rLog"></ul></div><div class="panel"><h2 data-i="byStaff">ทีมงานเดือนนี้</h2><div id="rStaff"></div></div></div>
+ </section>
+ <section class="view" id="v-deposits">
+  <h1 data-i="deps">เงินประกัน</h1><p class="sub" data-i="depSub">ติดตามเงินประกันที่ต้องคืนลูกค้าหลังคืนรถ</p>
+  <div class="kpis" id="dk"></div>
+  <div class="tool"><input type="search" id="dpQ" data-ph="search" placeholder="ค้นหา"><select id="dpF"></select></div>
+  <div class="scroll"><table class="stack" id="dpT"></table></div>
+ </section>
+ <section class="view" id="v-rates">
+  <h1 data-i="rates">อัตราแลกเปลี่ยน</h1><p class="sub" data-i="rateNote">ระบบเก็บเงินเป็นกีบ (LAK) และแสดงค่าเทียบบาทและดอลลาร์ตามอัตรานี้</p>
+  <form id="rateF" class="panel" style="max-width:520px"><div class="fg">
+   <label><span data-i="rateTHB">1 บาท = กี่กีบ</span><input type="number" id="rTHB" min="1" step="any" required></label>
+   <label><span data-i="rateUSD">1 ดอลลาร์ = กี่กีบ</span><input type="number" id="rUSD" min="1" step="any" required></label>
+  </div><div class="dact"><button class="p" data-i="save">บันทึก</button></div></form>
+ </section>
+</main>
+<footer data-i="foot">ข้อมูลรถและลูกค้าตอนเริ่มต้นเป็นตัวอย่าง แก้ไขหรือลบได้ ข้อมูลทั้งหมดบันทึกในฐานข้อมูลของหน้านี้และเห็นร่วมกันทุกคนที่เปิด</footer>
+<div role="alert" style="position:fixed;left:0;right:0;bottom:0;z-index:8;background:#b3261e;color:#fff;padding:10px 16px;text-align:center;font-size:15px">ย้ายแล้ว: กรุณาใช้แท็บ "ระบบจัดการ" ใน EVCNX AI Agent Office · ข้อมูลที่กรอกที่หน้านี้ ทีม AI จะไม่เห็น</div>
+<dialog id="dlg"><form id="dlgF" method="dialog"></form></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const D={
+dash:['ภาพรวม','ພາບລວມ','Overview'],cars:['รถ','ລົດ','Cars'],book:['การจอง','ການຈອງ','Bookings'],cust:['ลูกค้า','ລູກຄ້າ','Customers'],rep:['รายงาน','ລາຍງານ','Reports'],rates:['อัตราแลกเปลี่ยน','ອັດຕາແລກປ່ຽນ','Exchange rates'],
+hDash:['วันนี้ที่ EVCNX','ມື້ນີ້ທີ່ EVCNX','Today at EVCNX'],fleet:['กระดานรถ','ກະດານລົດ','Fleet board'],schedule:['งานวันนี้','ວຽກມື້ນີ້','Today’s desk'],alerts:['การแจ้งเตือน','ການແຈ້ງເຕືອນ','Alerts'],
+available:['ว่าง','ວ່າງ','Available'],rented:['ถูกเช่า','ກຳລັງເຊົ່າ','Rented'],charging:['กำลังชาร์จ','ກຳລັງສາກ','Charging'],maintenance:['ซ่อมบำรุง','ບຳລຸງຮັກສາ','Maintenance'],
+reserved:['จองแล้ว','ຈອງແລ້ວ','Reserved'],active:['กำลังเช่า','ກຳລັງເຊົ່າ','On rent'],returned:['คืนแล้ว','ສົ່ງຄືນແລ້ວ','Returned'],cancelled:['ยกเลิก','ຍົກເລີກ','Cancelled'],
+addCar:['+ เพิ่มรถ','+ ເພີ່ມລົດ','+ Add car'],addCust:['+ เพิ่มลูกค้า','+ ເພີ່ມລູກຄ້າ','+ Add customer'],newBook:['+ จองใหม่','+ ຈອງໃໝ່','+ New booking'],
+save:['บันทึก','ບັນທຶກ','Save'],cancel:['ยกเลิก','ຍົກເລີກ','Cancel'],edit:['แก้ไข','ແກ້ໄຂ','Edit'],del:['ลบ','ລຶບ','Delete'],search:['ค้นหา','ຊອກຫາ','Search'],all:['ทั้งหมด','ທັງໝົດ','All'],
+plate:['ทะเบียน','ທະບຽນ','Plate'],model:['รุ่นรถ','ລຸ່ນລົດ','Model'],color:['สี','ສີ','Colour'],seats:['ที่นั่ง','ບ່ອນນັ່ງ','Seats'],range:['วิ่งได้เต็มแบต (กม.)','ແລ່ນໄດ້ເຕັມແບັດ (ກມ)','Full range (km)'],battery:['แบตเตอรี่ %','ແບັດເຕີຣີ %','Battery %'],odo:['เลขไมล์ (กม.)','ເລກໄມ (ກມ)','Odometer (km)'],dayRate:['ราคา/วัน','ລາຄາ/ມື້','Rate/day'],deposit:['มัดจำ','ມັດຈຳ','Deposit'],nextService:['เช็คระยะครั้งถัดไป','ກວດສະພາບຄັ້ງຕໍ່ໄປ','Next service'],note:['หมายเหตุ','ໝາຍເຫດ','Note'],status:['สถานะ','ສະຖານະ','Status'],
+name:['ชื่อ-นามสกุล','ຊື່-ນາມສະກຸນ','Full name'],phone:['เบอร์โทร / WhatsApp','ເບີໂທ / WhatsApp','Phone / WhatsApp'],nation:['สัญชาติ','ສັນຊາດ','Nationality'],idNo:['เลขบัตร/พาสปอร์ต','ເລກບັດ/ພາສປອດ','ID / passport no.'],license:['เลขใบขับขี่','ເລກໃບຂັບຂີ່','Licence no.'],licExp:['ใบขับขี่หมดอายุ','ໃບຂັບຂີ່ໝົດອາຍຸ','Licence expiry'],blacklist:['ห้ามให้เช่า (แบล็กลิสต์)','ຫ້າມໃຫ້ເຊົ່າ','Blacklisted'],
+car:['รถ','ລົດ','Car'],customer:['ลูกค้า','ລູກຄ້າ','Customer'],start:['รับรถ','ຮັບລົດ','Pick-up'],end:['คืนรถ','ສົ່ງຄືນ','Return'],period:['ช่วงเวลา','ໄລຍະເວລາ','Period'],days:['วัน','ມື້','Days'],total:['ยอดรวม','ຍອດລວມ','Total'],paid:['ชำระแล้ว','ຈ່າຍແລ້ວ','Paid'],balance:['ค้างชำระ','ຄ້າງຈ່າຍ','Balance'],method:['ช่องทาง','ຊ່ອງທາງ','Method'],cash:['เงินสด','ເງິນສົດ','Cash'],transfer:['โอน / QR','ໂອນ / QR','Transfer / QR'],card:['บัตร','ບັດ','Card'],discount:['ส่วนลด','ສ່ວນຫຼຸດ','Discount'],
+handover:['ส่งมอบรถ','ມອບລົດ','Hand over'],ret:['รับคืนรถ','ຮັບລົດຄືນ','Check in'],pay:['รับเงิน','ຮັບເງິນ','Take payment'],amount:['จำนวนเงิน','ຈຳນວນເງິນ','Amount'],cur:['สกุลเงิน','ສະກຸນເງິນ','Currency'],THB:['บาท','ບາດ','Baht'],LAK:['กีบ','ກີບ','Kip'],depCur:['รับมัดจำเป็นสกุล','ຮັບມັດຈຳເປັນສະກຸນ','Deposit currency'],depMethod:['รับมัดจำทาง','ຮັບມັດຈຳທາງ','Deposit method'],refundCur:['คืนเป็นสกุล','ຄືນເປັນສະກຸນ','Refund currency'],copyOffice:['คัดลอกการจองไปออฟฟิศ','ສຳເນົາການຈອງໄປຫ້ອງການ','Copy bookings for the office'],byCur:['เงินรับแยกสกุล','ເງິນຮັບແຍກສະກຸນ','Received by currency'],extra:['ค่าใช้จ่ายเพิ่ม','ຄ່າໃຊ້ຈ່າຍເພີ່ມ','Extra charges'],extraNote:['รายการค่าใช้จ่ายเพิ่ม','ລາຍການຄ່າໃຊ້ຈ່າຍເພີ່ມ','Extra charges for'],depGot:['รับเงินมัดจำแล้ว','ຮັບເງິນມັດຈຳແລ້ວ','Deposit collected'],depAct:['เงินมัดจำ','ເງິນມັດຈຳ','Deposit'],depRet:['คืนมัดจำให้ลูกค้า','ຄືນມັດຈຳໃຫ້ລູກຄ້າ','Return to customer'],depKeep:['หักมัดจำ','ຫັກມັດຈຳ','Keep (deduct)'],
+dep_pending:['ยังไม่รับมัดจำ','ຍັງບໍ່ຮັບມັດຈຳ','Deposit not taken'],dep_held:['ถือมัดจำอยู่','ຖືມັດຈຳຢູ່','Deposit held'],dep_returned:['คืนมัดจำแล้ว','ຄືນມັດຈຳແລ້ວ','Deposit returned'],dep_kept:['หักมัดจำแล้ว','ຫັກມັດຈຳແລ້ວ','Deposit kept'],
+today:['วันนี้','ມື້ນີ້','Today'],pickup:['รับรถ','ຮັບລົດ','Pick-up'],dropoff:['คืนรถ','ສົ່ງຄືນ','Return'],overdue:['เลยกำหนดคืน','ກາຍກຳນົດສົ່ງຄືນ','Overdue'],revMonth:['รับเงินเดือนนี้','ຮັບເງິນເດືອນນີ້','Collected this month'],outstanding:['ยอดค้างชำระ','ຍອດຄ້າງຈ່າຍ','Outstanding'],
+lowBat:['แบตต่ำ','ແບັດຕ່ຳ','Low battery'],svcDue:['ถึงกำหนดเช็คระยะ','ຮອດກຳນົດກວດສະພາບ','Service due'],licBad:['ใบขับขี่หมดอายุ/ใกล้หมด','ໃບຂັບຂີ່ໝົດ/ໃກ້ໝົດອາຍຸ','Licence expired/expiring'],nothing:['ไม่มีรายการ','ບໍ່ມີລາຍການ','Nothing here'],noAlerts:['เรียบร้อยดี ไม่มีอะไรต้องตาม','ທຸກຢ່າງປົກກະຕິ','All clear'],
+loading:['กำลังโหลดข้อมูล…','ກຳລັງໂຫຼດຂໍ້ມູນ…','Loading data…'],offline:['ยังติดต่อฐานข้อมูลไม่ได้ ข้อมูลที่เห็นอาจไม่ล่าสุด','ຍັງເຊື່ອມຕໍ່ຖານຂໍ້ມູນບໍ່ໄດ້','Can’t reach the database yet; data may be out of date'],nodb:['ยังเชื่อมฐานข้อมูลไม่ได้ ลองเปิดใหม่อีกครั้ง','ຍັງເຊື່ອມຕໍ່ຖານຂໍ້ມູນບໍ່ໄດ້','Can’t reach the database, try again'],
+saved:['บันทึกแล้ว','ບັນທຶກແລ້ວ','Saved'],noPerm:['คุณไม่มีสิทธิ์แก้ไขข้อมูลนี้','ທ່ານບໍ່ມີສິດແກ້ໄຂ','You can’t edit this data'],conflict:['รถคันนี้ถูกจองในช่วงเวลานี้แล้ว','ລົດຄັນນີ້ຖືກຈອງໃນຊ່ວງນີ້ແລ້ວ','This car is already booked for that time'],badDates:['วันคืนต้องหลังวันรับ','ວັນສົ່ງຄືນຕ້ອງຫຼັງວັນຮັບ','Return must be after pick-up'],carBusy:['ส่งมอบไม่ได้ รถคันนี้ยังถูกเช่าหรือซ่อมอยู่','ມອບລົດບໍ່ໄດ້ ລົດຄັນນີ້ຍັງຖືກເຊົ່າ ຫຼື ສ້ອມຢູ່','Can’t hand over: this car is still rented or under maintenance'],blocked:['ลูกค้ารายนี้อยู่ในแบล็กลิสต์','ລູກຄ້າຄົນນີ້ຢູ່ໃນບັນຊີດຳ','This customer is blacklisted'],
+confirmDel:['ลบรายการนี้ใช่ไหม? ย้อนกลับไม่ได้','ລຶບລາຍການນີ້ແທ້ບໍ? ກັບຄືນບໍ່ໄດ້','Delete this? It can’t be undone'],confirmCancel:['ยกเลิกการจองนี้ใช่ไหม?','ຍົກເລີກການຈອງນີ້ແທ້ບໍ?','Cancel this booking?'],yes:['ยืนยัน','ຢືນຢັນ','Confirm'],no:['ไม่','ບໍ່','No'],inUse:['ลบไม่ได้ เพราะมีการจองที่ยังไม่จบ','ລຶບບໍ່ໄດ້ ຍ້ອນມີການຈອງທີ່ຍັງບໍ່ຈົບ','Can’t delete: it has open bookings'],
+month:['เดือน','ເດືອນ','Month'],byCar:['รายได้และการใช้งานรายคัน','ລາຍຮັບ ແລະ ການໃຊ້ງານແຕ່ລະຄັນ','Revenue and use by car'],byMethod:['ช่องทางชำระเงิน','ຊ່ອງທາງຈ່າຍເງິນ','Payment methods'],repSub:['รายได้นับจากเงินที่รับจริงในเดือนที่เลือก','ລາຍຮັບນັບຈາກເງິນທີ່ຮັບແທ້ໃນເດືອນທີ່ເລືອກ','Revenue counts money actually received in the chosen month'],
+collected:['รับเงินแล้ว','ຮັບເງິນແລ້ວ','Collected'],nBook:['จำนวนการจอง','ຈຳນວນການຈອງ','Bookings'],avgDays:['เช่าเฉลี่ย (วัน)','ເຊົ່າສະເລ່ຍ (ມື້)','Avg rental (days)'],util:['อัตราการใช้รถ','ອັດຕາການໃຊ້ລົດ','Fleet utilisation'],usedDays:['วันเช่า','ມື້ເຊົ່າ','rented days'],
+rateNote:['ระบบเก็บเงินเป็นกีบ (LAK) และแสดงค่าเทียบบาทและดอลลาร์ตามอัตรานี้','ລະບົບເກັບເງິນເປັນກີບ (LAK) ແລະ ສະແດງຄ່າທຽບບາດ ແລະ ໂດລາຕາມອັດຕານີ້','Money is kept in kip (LAK); baht and dollar values use these rates'],rateTHB:['1 บาท = กี่กีบ','1 ບາດ = ຈັກກີບ','1 THB = LAK'],rateUSD:['1 ดอลลาร์ = กี่กีบ','1 ໂດລາ = ຈັກກີບ','1 USD = LAK'],
+copy:['คัดลอกสรุป','ສຳເນົາສະຫຼຸບ','Copy summary'],copied:['คัดลอกแล้ว ส่งต่อทาง WhatsApp ได้','ສຳເນົາແລ້ວ','Copied'],newCar:['เพิ่มรถ','ເພີ່ມລົດ','Add car'],newCust:['เพิ่มลูกค้า','ເພີ່ມລູກຄ້າ','Add customer'],bookT:['การจอง','ການຈອງ','Booking'],
+rangeLeft:['กม.','ກມ','km'],ofFleet:['คัน','ຄັນ','cars'],rentals:['ครั้ง','ຄັ້ງ','rentals'],history:['เคยเช่า','ເຄີຍເຊົ່າ','Rentals'],actions:['จัดการ','ຈັດການ','Actions'],
+foot:['ทีมงานเข้าสู่ระบบด้วยอีเมลและรหัสของตัวเอง เจ้าของกำหนดหน้าที่ในแอปทีมงาน และทุกการบันทึกจะเก็บชื่อคนทำไว้','ທີມງານເຂົ້າລະບົບດ້ວຍອີເມວ ແລະ ລະຫັດຂອງຕົນເອງ ທຸກການບັນທຶກຈະເກັບຊື່ຄົນເຮັດໄວ້','Each team member signs in with their own email and password; the owner sets roles in the team app, and every change records who made it.'],
+deps:['เงินประกัน','ເງິນປະກັນ','Deposits'],depSub:['ติดตามเงินประกันที่ต้องคืนลูกค้าหลังคืนรถ','ຕິດຕາມເງິນປະກັນທີ່ຕ້ອງຄືນລູກຄ້າຫຼັງສົ່ງຄືນລົດ','Track deposits owed back to customers after return'],
+dep_toRefund:['รอคืนประกัน','ລໍຖ້າຄືນປະກັນ','Refund due'],dep_refunded:['คืนประกันแล้ว','ຄືນປະກັນແລ້ວ','Refunded'],
+depHeld:['ถือประกันอยู่ (รถยังไม่คืน)','ຖືປະກັນຢູ່ (ລົດຍັງບໍ່ຄືນ)','Held (car still out)'],depDue:['ต้องคืนลูกค้า','ຕ້ອງຄືນລູກຄ້າ','Owed to customers'],depRefM:['คืนแล้วเดือนนี้','ຄືນແລ້ວເດືອນນີ້','Refunded this month'],depDedM:['หักไว้เดือนนี้','ຫັກໄວ້ເດືອນນີ້','Deducted this month'],
+depDeduct:['หักจากประกัน','ຫັກຈາກປະກັນ','Deduct from deposit'],depReason:['เหตุผลที่หัก','ເຫດຜົນທີ່ຫັກ','Reason for deduction'],depNow:['คืนเงินประกันให้ลูกค้าแล้วตอนนี้','ຄືນເງິນປະກັນໃຫ້ລູກຄ້າແລ້ວຕອນນີ້','Deposit refunded to customer now'],refundMethod:['คืนผ่าน','ຄືນຜ່ານ','Refund via'],doRefund:['คืนประกัน','ຄືນປະກັນ','Refund deposit'],refundAmt:['ยอดที่คืน','ຍອດທີ່ຄືນ','Amount refunded'],deducted:['หัก','ຫັກ','Deducted'],refunded:['คืน','ຄືນ','Refunded'],returnedOn:['วันคืนรถ','ວັນສົ່ງຄືນ','Returned'],
+deposit_m:['หักจากประกัน','ຫັກຈາກປະກັນ','From deposit'],
+costs:['รายจ่าย','ລາຍຈ່າຍ','Expenses'],addCost:['บันทึกรายจ่าย','ບັນທຶກລາຍຈ່າຍ','Add expense'],costType:['ประเภท','ປະເພດ','Type'],profit:['กำไร','ກຳໄລ','Profit'],
+c_charge:['ค่าชาร์จไฟ','ຄ່າສາກໄຟ','Charging'],c_clean:['ค่าล้างรถ','ຄ່າລ້າງລົດ','Cleaning'],c_deliver:['ค่าส่ง-รับรถ','ຄ່າສົ່ງ-ຮັບລົດ','Delivery'],c_repair:['ค่าซ่อม/ความเสียหาย','ຄ່າສ້ອມ/ຄວາມເສຍຫາຍ','Repair / damage'],c_commission:['ค่านายหน้า','ຄ່ານາຍໜ້າ','Commission'],c_fine:['ค่าปรับจราจร','ຄ່າປັບຈະລາຈອນ','Traffic fine'],c_other:['อื่นๆ','ອື່ນໆ','Other'],
+income:['รายรับ','ລາຍຮັບ','Income'],expense:['รายจ่าย','ລາຍຈ່າຍ','Expenses'],byCost:['รายจ่ายตามประเภท','ລາຍຈ່າຍຕາມປະເພດ','Expenses by type'],actLog:['บันทึกการทำงานล่าสุด','ບັນທຶກການເຮັດວຽກລ່າສຸດ','Recent activity'],byStaff:['ทีมงานเดือนนี้','ທີມງານເດືອນນີ້','Team this month'],copyRep:['คัดลอกสรุปส่งเจ้าของ','ສຳເນົາສະຫຼຸບສົ່ງເຈົ້າຂອງ','Copy owner summary'],
+someone:['ทีมงาน','ທີມງານ','Staff'],you:['คุณ','ທ່ານ','You'],acts:['รายการ','ລາຍການ','actions'],
+l_carNew:['เพิ่มรถ','ເພີ່ມລົດ','added car'],l_carEdit:['แก้ไขรถ','ແກ້ໄຂລົດ','edited car'],l_carDel:['ลบรถ','ລຶບລົດ','deleted car'],l_cuNew:['เพิ่มลูกค้า','ເພີ່ມລູກຄ້າ','added customer'],l_cuEdit:['แก้ไขลูกค้า','ແກ້ໄຂລູກຄ້າ','edited customer'],l_cuDel:['ลบลูกค้า','ລຶບລູກຄ້າ','deleted customer'],l_bkNew:['สร้างการจอง','ສ້າງການຈອງ','created booking'],l_bkEdit:['แก้ไขการจอง','ແກ້ໄຂການຈອງ','edited booking'],l_bkCancel:['ยกเลิกการจอง','ຍົກເລີກການຈອງ','cancelled booking'],l_hand:['ส่งมอบรถ','ມອບລົດ','handed over'],l_ret:['รับคืนรถ','ຮັບລົດຄືນ','checked in'],l_pay:['รับเงิน','ຮັບເງິນ','took payment'],l_cost:['บันทึกรายจ่าย','ບັນທຶກລາຍຈ່າຍ','added expense'],l_costDel:['ลบรายจ่าย','ລຶບລາຍຈ່າຍ','removed expense'],l_refund:['คืนประกัน','ຄືນປະກັນ','refunded deposit'],l_rates:['แก้อัตราแลกเปลี่ยน','ແກ້ອັດຕາແລກປ່ຽນ','changed rates'],
+};
+let LI=0;try{LI=['th','lo','en'].indexOf(localStorage.getItem('evcnx-lang')||'th');if(LI<0)LI=0}catch(e){}
+const t=k=>(D[k]||[k])[LI]||(D[k]||[k])[0];
+const S={cars:[],customers:[],bookings:[],logs:[],rates:{thb:640,usd:21700}};
+let db=null,user=null,me=null;const names={};const got={cars:0,customers:0,bookings:0};
+const CST=['available','rented','charging','maintenance'],BST=['reserved','active','returned','cancelled'],MET=['cash','transfer','card'],COST=['charge','clean','deliver','repair','commission','fine','other'];
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const todayS=()=>dstr(new Date());
+const num=v=>{const n=Number(v);return isFinite(n)?n:0};
+const kip=n=>'₭'+Math.round(num(n)).toLocaleString('en-US');
+const eq=n=>`≈ ฿${Math.round(num(n)/num(S.rates.thb||640)).toLocaleString('en-US')} · $${Math.round(num(n)/num(S.rates.usd||21700)).toLocaleString('en-US')}`;
+const fdt=s=>{if(!s)return'';const d=new Date(s);return isNaN(d)?esc(s):`${pad(d.getDate())}/${pad(d.getMonth()+1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const fd=s=>{if(!s)return'';const[y,m,d]=String(s).split('-');return d?`${d}/${m}/${y}`:esc(s)};
+const days=b=>{const a=new Date(b.start),z=new Date(b.end);if(isNaN(a)||isNaN(z))return 1;return Math.max(1,Math.ceil((z-a)/864e5-0.0417))};
+const total=b=>days(b)*num(b.dayRate)+num(b.extra)-num(b.discount);
+const paid=b=>(b.payments||[]).reduce((s,p)=>s+num(p.amount),0);
+const cost=b=>(b.costs||[]).reduce((s,p)=>s+num(p.amount),0);
+const depS=b=>b.depStatus==='returned'?'refunded':(b.depStatus||'pending');
+const stamp=()=>dstr(new Date())+'T'+new Date().toTimeString().slice(0,5);
+const nm=id=>!id?t('someone'):(names[id]||(id===me?t('you'):t('someone')));
+async function loadNames(ids){if(!user)return;const miss=[...new Set(ids)].filter(i=>i&&!(i in names));if(!miss.length)return;miss.forEach(i=>names[i]='');try{const ps=await user.profiles(miss);miss.forEach(i=>names[i]=(ps&&ps[i]&&ps[i].name)||'');render()}catch(e){}}
+const car=id=>S.cars.find(c=>c.id===id),cus=id=>S.customers.find(c=>c.id===id);
+const carName=id=>{const c=car(id);return c?`${c.plate} · ${c.model}`:'—'};
+const batCls=b=>b<25?'b':b<50?'w':'';
+const nowLocal=()=>{const d=new Date();return `${dstr(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const addDays=(s,n)=>{const d=new Date(s);d.setDate(d.getDate()+n);return `${dstr(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
+
+function toast(m,err){const e=$('#toast');e.textContent=m;e.className='toast on'+(err?' err':'');clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='toast',2600)}
+function note(m){const e=$('#note');e.hidden=!m;e.textContent=m||''}
+async function W(fn,lk,txt){if(!db){toast(t('nodb'),1);throw 0}try{await fn();toast(t('saved'))}catch(e){toast(e&&e.code==='invalid_argument'?t('noPerm'):(e&&e.message)||'Error',1);throw e}
+ if(lk)db.collection('logs').doc().set({at:new Date().toISOString(),by:me||'',k:lk,txt:String(txt||'')}).catch(()=>{})}
+
+/* i18n of static text */
+function applyLang(){document.documentElement.lang=['th','lo','en'][LI];$('#lang').value=['th','lo','en'][LI];
+ $$('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));$$('[data-ph]').forEach(e=>e.placeholder=t(e.dataset.ph));
+ $('#carF').innerHTML=`<option value="">${esc(t('all'))}</option>`+CST.map(s=>`<option value="${s}">${esc(t(s))}</option>`).join('');
+ $('#bkF').innerHTML=`<option value="open">${esc(t('reserved'))} + ${esc(t('active'))}</option><option value="">${esc(t('all'))}</option>`+BST.map(s=>`<option value="${s}">${esc(t(s))}</option>`).join('');
+ $('#dpF').innerHTML=`<option value="due">${esc(t('dep_toRefund'))} + ${esc(t('dep_held'))}</option><option value="">${esc(t('all'))}</option>`+['toRefund','held','refunded','kept'].map(s=>`<option value="${s}">${esc(t('dep_'+s))}</option>`).join('');
+ render()}
+$('#lang').addEventListener('change',e=>{LI=['th','lo','en'].indexOf(e.target.value);try{localStorage.setItem('evcnx-lang',e.target.value)}catch(_){}const a=$('#carF').value,b=$('#bkF').value,c=$('#dpF').value;applyLang();$('#carF').value=a;$('#bkF').value=b;$('#dpF').value=c;render()});
+
+/* routing */
+const VIEWS=['dashboard','cars','bookings','deposits','customers','reports','rates'];
+const cur=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'dashboard'};
+function route(){const v=cur();$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));render()}
+addEventListener('hashchange',route);
+
+/* render */
+function render(){const v=cur();if(me)$('#me').textContent=names[me]||'';({dashboard:rDash,cars:rCars,bookings:rBooks,deposits:rDeps,customers:rCust,reports:rRep,rates:rRates})[v]()}
+const openB=()=>S.bookings.filter(b=>b.status==='reserved'||b.status==='active');
+function rDash(){
+ const n=new Date();$('#dDate').textContent=n.toLocaleDateString(['th-TH','lo-LA','en-GB'][LI],{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const cnt=s=>S.cars.filter(c=>c.status===s).length,mon=todayS().slice(0,7);
+ const rev=S.bookings.reduce((s,b)=>s+(b.payments||[]).filter(p=>String(p.at||'').slice(0,7)===mon).reduce((a,p)=>a+num(p.amount),0),0);
+ const out=S.bookings.filter(b=>b.status!=='cancelled').reduce((s,b)=>s+Math.max(0,total(b)-paid(b)),0);
+ $('#kpis').innerHTML=CST.map(s=>`<div class="kpi st-${s}"><small>${esc(t(s))}</small><b style="color:var(--st)">${cnt(s)}</b><em>/ ${S.cars.length} ${esc(t('ofFleet'))}</em></div>`).join('')+
+  `<div class="kpi"><small>${esc(t('revMonth'))}</small><b>${kip(rev)}</b><em>${eq(rev)}</em></div><div class="kpi"><small>${esc(t('outstanding'))}</small><b style="color:${out?'var(--bad)':'inherit'}">${kip(out)}</b><em>${eq(out)}</em></div>`;
+ const ord={available:0,charging:1,rented:2,maintenance:3};
+ $('#board').innerHTML=S.cars.length?[...S.cars].sort((a,b)=>(ord[a.status]??9)-(ord[b.status]??9)||String(a.plate).localeCompare(b.plate)).map(c=>{const bt=Math.max(0,Math.min(100,num(c.battery)));const ab=S.bookings.find(b=>b.carId===c.id&&b.status==='active');
+  return `<button class="carc st-${esc(c.status)}" data-car="${esc(c.id)}"><div class="plate">${esc(c.plate)}</div><div class="m">${esc(c.model)}</div><div style="margin-top:6px"><span class="chip">${esc(t(c.status))}</span></div><div class="gauge"><i class="${batCls(bt)}" style="width:${bt}%"></i></div><div class="gl"><span>${bt}%</span><span>~${Math.round(num(c.rangeKm)*bt/100)} ${esc(t('rangeLeft'))}</span></div>${ab?`<div class="mt" style="margin-top:4px">${esc(cus(ab.customerId)?.name||'')} · ${fdt(ab.end)}</div>`:''}</button>`}).join(''):`<p class="empty">${esc(t(got.cars?'nothing':'loading'))}</p>`;
+ const T0=todayS(),items=[];
+ S.bookings.forEach(b=>{if(b.status==='reserved'&&String(b.start).slice(0,10)<=T0)items.push([b.start,'pickup',b]);if(b.status==='active'&&String(b.end).slice(0,10)<=T0)items.push([b.end,new Date(b.end)<n?'overdue':'dropoff',b])});
+ items.sort((a,b)=>String(a[0]).localeCompare(b[0]));
+ $('#sched').innerHTML=items.length?items.map(([tm,k,b])=>`<li><span class="tm ${k==='overdue'?'al-bad':''}">${fdt(tm)}</span><span><b>${esc(t(k))}</b> · ${esc(cus(b.customerId)?.name||'—')} · ${esc(car(b.carId)?.plate||'—')}</span><span style="margin-left:auto"><button class="s" data-act="${b.status==='reserved'?'hand':'ret'}" data-id="${esc(b.id)}">${esc(t(b.status==='reserved'?'handover':'ret'))}</button></span></li>`).join(''):`<li class="empty">${esc(t('nothing'))}</li>`;
+ const al=[],in7=dstr(new Date(Date.now()+7*864e5)),in30=dstr(new Date(Date.now()+30*864e5));
+ S.cars.forEach(c=>{if(num(c.battery)<30&&c.status!=='rented')al.push(['warn',`${t('lowBat')}: ${c.plate} (${num(c.battery)}%)`]);if(c.nextService&&c.nextService<=in7)al.push([c.nextService<T0?'bad':'warn',`${t('svcDue')}: ${c.plate} · ${fd(c.nextService)}`])});
+ openB().forEach(b=>{const c=cus(b.customerId);if(c&&c.licExp&&c.licExp<=in30)al.push([c.licExp<T0?'bad':'warn',`${t('licBad')}: ${c.name} · ${fd(c.licExp)}`])});
+ S.bookings.forEach(b=>{if(depS(b)==='toRefund')al.push(['bad',`${t('dep_toRefund')}: ${cus(b.customerId)?.name||'—'} · ${kip(num(b.deposit)-num(b.depDeduct))}`])});
+ S.bookings.forEach(b=>{if(b.status==='returned'&&total(b)-paid(b)>0)al.push(['bad',`${t('balance')}: ${cus(b.customerId)?.name||'—'} · ${kip(total(b)-paid(b))}`])});
+ $('#alerts').innerHTML=al.length?al.map(([k,m])=>`<li class="al-${k}">${esc(m)}</li>`).join(''):`<li class="empty">${esc(t('noAlerts'))}</li>`;
+}
+function rCars(){
+ const q=$('#carQ').value.trim().toLowerCase(),f=$('#carF').value;
+ const L=S.cars.filter(c=>(!f||c.status===f)&&(!q||[c.plate,c.model,c.color].join(' ').toLowerCase().includes(q))).sort((a,b)=>String(a.plate).localeCompare(b.plate));
+ $('#carSub').textContent=`${S.cars.length} ${t('ofFleet')}`;
+ $('#carT').innerHTML=`<thead><tr><th>${esc(t('plate'))}</th><th>${esc(t('model'))}</th><th>${esc(t('status'))}</th><th>${esc(t('battery'))}</th><th class="n">${esc(t('odo'))}</th><th class="n">${esc(t('dayRate'))}</th><th>${esc(t('nextService'))}</th><th>${esc(t('actions'))}</th></tr></thead><tbody>`+
+ (L.length?L.map(c=>{const bt=Math.max(0,Math.min(100,num(c.battery)));return `<tr><td class="plate" style="font-size:17px">${esc(c.plate)}</td><td>${esc(c.model)}<div class="mt">${esc(c.color)}${c.seats?' · '+esc(c.seats)+' '+esc(t('seats')):''}</div></td><td class="st-${esc(c.status)}"><span class="chip">${esc(t(c.status))}</span></td><td class="nw"><span class="mini"><i class="${batCls(bt)}" style="width:${bt}%;${bt<25?'background:#ef4444':bt<50?'background:#ffb020':''}"></i></span>${bt}%</td><td class="n">${num(c.odo).toLocaleString('en-US')}</td><td class="n">${baht(c.dayRate)}<div class="mt">${kip(c.dayRate)}</div></td><td class="nw ${c.nextService&&c.nextService<todayS()?'al-bad':''}">${fd(c.nextService)}</td><td><div class="acts"><button class="s" data-act="carEdit" data-id="${esc(c.id)}">${esc(t('edit'))}</button><button class="s d" data-act="carDel" data-id="${esc(c.id)}">${esc(t('del'))}</button></div></td></tr>`}).join(''):`<tr><td colspan="8" class="empty">${esc(t(got.cars?'nothing':'loading'))}</td></tr>`)+'</tbody>';
+}
+function rBooks(){
+ const q=$('#bkQ').value.trim().toLowerCase(),f=$('#bkF').value;
+ const L=S.bookings.filter(b=>(f==='open'?(b.status==='reserved'||b.status==='active'):(!f||b.status===f))&&(!q||[cus(b.customerId)?.name,cus(b.customerId)?.phone,car(b.carId)?.plate,car(b.carId)?.model,b.note].join(' ').toLowerCase().includes(q))).sort((a,b)=>String(b.start).localeCompare(a.start));
+ $('#bookSub').textContent=`${openB().length} ${t('reserved')} / ${t('active')}`;
+ $('#bkT').innerHTML=`<thead><tr><th>${esc(t('customer'))}</th><th>${esc(t('car'))}</th><th>${esc(t('period'))}</th><th class="n">${esc(t('total'))}</th><th class="n">${esc(t('balance'))}</th><th>${esc(t('status'))}</th><th>${esc(t('actions'))}</th></tr></thead><tbody>`+
+ (L.length?L.map(b=>{const bal=total(b)-paid(b),od=b.status==='active'&&new Date(b.end)<new Date();return `<tr><td><b>${esc(cus(b.customerId)?.name||'—')}</b><div class="mt">${esc(cus(b.customerId)?.phone||'')}</div></td><td><span class="nw">${esc(car(b.carId)?.plate||'—')}</span><div class="mt">${esc(car(b.carId)?.model||'')}</div></td><td class="nw">${fdt(b.start)} → ${fdt(b.end)}<div class="mt">${days(b)} ${esc(t('days'))}${od?` · <span class="al-bad">${esc(t('overdue'))}</span>`:''}</div></td><td class="n">${kip(total(b))}<div class="mt">${baht(total(b),b)}</div>${cost(b)?`<div class="mt">${esc(t('costs'))} −${kip(cost(b))}</div><div class="mt"><b>${esc(t('profit'))} ${kip(total(b)-cost(b))}</b></div>`:''}</td><td class="n" style="color:${bal>0&&b.status!=='cancelled'?'var(--bad)':'inherit'}">${kip(Math.max(0,bal))}<div class="mt">${baht(Math.max(0,bal),b)}</div><div class="mt">${esc(t('dep_'+depS(b)))}</div></td><td class="st-${esc(b.status)}"><span class="chip">${esc(t(b.status))}</span></td><td><div class="acts">${b.status==='reserved'?`<button class="s p" data-act="hand" data-id="${esc(b.id)}">${esc(t('handover'))}</button>`:''}${b.status==='active'?`<button class="s p" data-act="ret" data-id="${esc(b.id)}">${esc(t('ret'))}</button>`:''}${b.status!=='cancelled'&&bal>0?`<button class="s" data-act="pay" data-id="${esc(b.id)}">${esc(t('pay'))}</button>`:''}${depS(b)==='toRefund'?`<button class="s p" data-act="refund" data-id="${esc(b.id)}">${esc(t('doRefund'))}</button>`:''}${b.status!=='cancelled'?`<button class="s" data-act="cost" data-id="${esc(b.id)}">${esc(t('costs'))}</button>`:''}<button class="s" data-act="bkEdit" data-id="${esc(b.id)}">${esc(t('edit'))}</button><button class="s" data-act="copy" data-id="${esc(b.id)}">${esc(t('copy'))}</button>${b.status==='reserved'?`<button class="s d" data-act="bkCancel" data-id="${esc(b.id)}">${esc(t('cancel'))}</button>`:''}</div></td></tr>`}).join(''):`<tr><td colspan="7" class="empty">${esc(t(got.bookings?'nothing':'loading'))}</td></tr>`)+'</tbody>';
+}
+function rCust(){
+ const q=$('#cuQ').value.trim().toLowerCase(),T0=todayS();
+ const L=S.customers.filter(c=>!q||[c.name,c.phone,c.idNo,c.license,c.nation].join(' ').toLowerCase().includes(q)).sort((a,b)=>String(a.name).localeCompare(b.name));
+ $('#custSub').textContent=`${S.customers.length} ${t('cust')}`;
+ $('#cuT').innerHTML=`<thead><tr><th>${esc(t('name'))}</th><th>${esc(t('phone'))}</th><th>${esc(t('idNo'))}</th><th>${esc(t('license'))}</th><th>${esc(t('licExp'))}</th><th class="n">${esc(t('history'))}</th><th>${esc(t('actions'))}</th></tr></thead><tbody>`+
+ (L.length?L.map(c=>`<tr><td><b>${esc(c.name)}</b>${c.blacklist?` <span class="chip st-cancelled">${esc(t('blacklist'))}</span>`:''}<div class="mt">${esc(c.nation)}</div></td><td class="nw">${esc(c.phone)}</td><td>${esc(c.idNo)}</td><td>${esc(c.license)}</td><td class="nw ${c.licExp&&c.licExp<T0?'al-bad':''}">${fd(c.licExp)}</td><td class="n">${S.bookings.filter(b=>b.customerId===c.id&&b.status!=='cancelled').length}</td><td><div class="acts"><button class="s" data-act="cuEdit" data-id="${esc(c.id)}">${esc(t('edit'))}</button><button class="s d" data-act="cuDel" data-id="${esc(c.id)}">${esc(t('del'))}</button></div></td></tr>`).join(''):`<tr><td colspan="7" class="empty">${esc(t(got.customers?'nothing':'loading'))}</td></tr>`)+'</tbody>';
+}
+function rDeps(){
+ const q=$('#dpQ').value.trim().toLowerCase(),f=$('#dpF').value,mon=todayS().slice(0,7);
+ const all=S.bookings.filter(b=>num(b.deposit)>0&&b.status!=='cancelled'&&depS(b)!=='pending');
+ const sum=(L,fn)=>L.reduce((s,b)=>s+fn(b),0);
+ const due=all.filter(b=>depS(b)==='toRefund'),held=all.filter(b=>depS(b)==='held');
+ $('#dk').innerHTML=`<div class="kpi"><small>${esc(t('depDue'))}</small><b style="color:${due.length?'var(--bad)':'inherit'}">${kip(sum(due,b=>num(b.deposit)-num(b.depDeduct)))}</b><em>${due.length} ${esc(t('acts'))}</em></div><div class="kpi"><small>${esc(t('depHeld'))}</small><b>${kip(sum(held,b=>num(b.deposit)))}</b><em>${held.length} ${esc(t('acts'))}</em></div><div class="kpi"><small>${esc(t('depRefM'))}</small><b>${kip(sum(all.filter(b=>depS(b)==='refunded'&&String(b.depRefundAt||b.retAt||'').slice(0,7)===mon),b=>num(b.depRefund??(num(b.deposit)-num(b.depDeduct)))))}</b></div><div class="kpi"><small>${esc(t('depDedM'))}</small><b>${kip(sum(all.filter(b=>String(b.retAt||b.end||'').slice(0,7)===mon),b=>num(b.depDeduct)))}</b></div>`;
+ const ord={toRefund:0,held:1,refunded:2,kept:3};
+ const L=all.filter(b=>(f==='due'?['toRefund','held'].includes(depS(b)):(!f||depS(b)===f))&&(!q||[cus(b.customerId)?.name,cus(b.customerId)?.phone,car(b.carId)?.plate,b.depReason].join(' ').toLowerCase().includes(q))).sort((a,b)=>(ord[depS(a)]-ord[depS(b)])||String(b.end).localeCompare(a.end));
+ $('#dpT').innerHTML=`<thead><tr><th>${esc(t('customer'))}</th><th>${esc(t('car'))}</th><th>${esc(t('returnedOn'))}</th><th class="n">${esc(t('deps'))}</th><th class="n">${esc(t('deducted'))}</th><th class="n">${esc(t('refunded'))}</th><th>${esc(t('status'))}</th><th>${esc(t('actions'))}</th></tr></thead><tbody>`+
+ (L.length?L.map(b=>{const st=depS(b);return `<tr><td><b>${esc(cus(b.customerId)?.name||'—')}</b><div class="mt">${esc(cus(b.customerId)?.phone||'')}</div></td><td class="nw">${esc(car(b.carId)?.plate||'—')}</td><td class="nw">${b.status==='returned'?fdt(b.retAt?b.retAt:b.end):`<span class="mt">${esc(t('end'))} ${fdt(b.end)}</span>`}</td><td class="n">${kip(b.deposit)}<div class="mt">${baht(b.deposit,b)}${b.depCur?` · ${esc(t(b.depCur))} ${esc(t(b.depMethod||'cash'))}`:''}</div></td><td class="n">${num(b.depDeduct)?kip(b.depDeduct):''}${b.depReason?`<div class="mt">${esc(b.depReason)}</div>`:''}</td><td class="n">${st==='refunded'?kip(b.depRefund??(num(b.deposit)-num(b.depDeduct))):''}${b.depRefundAt?`<div class="mt">${fdt(b.depRefundAt)} · ${esc(t(b.depRefundMethod||''))} · ${esc(nm(b.depRefundBy))}</div>`:''}</td><td class="${st==='toRefund'?'st-cancelled':st==='held'?'st-reserved':st==='refunded'?'st-available':'st-returned'}"><span class="chip">${esc(t('dep_'+st))}</span></td><td>${st==='toRefund'?`<button class="s p" data-act="refund" data-id="${esc(b.id)}">${esc(t('doRefund'))}</button>`:''}</td></tr>`}).join(''):`<tr><td colspan="8" class="empty">${esc(t(got.bookings?'nothing':'loading'))}</td></tr>`)+'</tbody>';
+}
+function repData(){const m=$('#mon').value||todayS().slice(0,7);const[y,mo]=m.split('-').map(Number);const ms=new Date(y,mo-1,1),me_=new Date(y,mo,1),dim=(me_-ms)/864e5;
+ const pays=[],cs=[];S.bookings.forEach(b=>{(b.payments||[]).forEach(p=>{if(String(p.at||'').slice(0,7)===m)pays.push({...p,b})});(b.costs||[]).forEach(c=>{if(String(c.at||'').slice(0,7)===m)cs.push({...c,b})})});
+ const coll=pays.reduce((s,p)=>s+num(p.amount),0),exp=cs.reduce((s,c)=>s+num(c.amount),0);
+ const started=S.bookings.filter(b=>b.status!=='cancelled'&&String(b.start).slice(0,7)===m);
+ const avg=started.length?started.reduce((s,b)=>s+days(b),0)/started.length:0;
+ const used=c=>S.bookings.filter(b=>b.carId===c.id&&(b.status==='active'||b.status==='returned')).reduce((s,b)=>{const a=Math.max(new Date(b.start),ms),z=Math.min(b.status==='active'?Math.max(new Date(b.end),new Date()):new Date(b.end),me_);return s+Math.max(0,(z-a)/864e5)},0);
+ const per=S.cars.map(c=>({c,rev:pays.filter(p=>p.b.carId===c.id).reduce((s,p)=>s+num(p.amount),0),exp:cs.filter(p=>p.b.carId===c.id).reduce((s,p)=>s+num(p.amount),0),u:used(c)}));
+ const util=S.cars.length?per.reduce((s,x)=>s+x.u,0)/(S.cars.length*dim)*100:0;
+ const due=S.bookings.filter(b=>depS(b)==='toRefund').reduce((s,b)=>s+num(b.deposit)-num(b.depDeduct),0),held=S.bookings.filter(b=>depS(b)==='held'&&b.status!=='cancelled').reduce((s,b)=>s+num(b.deposit),0);
+ const out=S.bookings.filter(b=>b.status!=='cancelled').reduce((s,b)=>s+Math.max(0,total(b)-paid(b)),0);
+ const logs=S.logs.filter(l=>String(l.at||'').slice(0,7)===m||new Date(l.at).getFullYear()===y&&new Date(l.at).getMonth()===mo-1);
+ return {m,dim,pays,cs,coll,exp,started,avg,per,util,due,held,out,logs}}
+function rRep(){const R=repData();
+ $('#rk').innerHTML=`<div class="kpi"><small>${esc(t('income'))}</small><b>${kip(R.coll)}</b><em>${eq(R.coll)}</em></div><div class="kpi"><small>${esc(t('expense'))}</small><b>${kip(R.exp)}</b><em>${eq(R.exp)}</em></div><div class="kpi"><small>${esc(t('profit'))}</small><b style="color:${R.coll-R.exp<0?'var(--bad)':'var(--ok)'}">${kip(R.coll-R.exp)}</b><em>${eq(R.coll-R.exp)}</em></div><div class="kpi"><small>${esc(t('depDue'))}</small><b style="color:${R.due?'var(--bad)':'inherit'}">${kip(R.due)}</b><em>${esc(t('depHeld'))} ${kip(R.held)}</em></div><div class="kpi"><small>${esc(t('outstanding'))}</small><b>${kip(R.out)}</b></div><div class="kpi"><small>${esc(t('nBook'))}</small><b>${R.started.length}</b><em>${esc(t('avgDays'))} ${R.avg.toFixed(1)}</em></div><div class="kpi"><small>${esc(t('util'))}</small><b>${R.util.toFixed(0)}%</b></div>`;
+ const mx=Math.max(1,...R.per.map(x=>x.rev));
+ $('#rCar').innerHTML=R.per.length?R.per.sort((a,b)=>b.rev-a.rev).map(x=>`<div class="hb"><div><span><b class="nw">${esc(x.c.plate)}</b> <span class="mt">${esc(x.c.model)} · ${x.u.toFixed(1)} ${esc(t('usedDays'))} (${Math.round(x.u/R.dim*100)}%)${x.exp?` · ${esc(t('costs'))} ${kip(x.exp)}`:''}</span></span><span class="nw">${kip(x.rev)}</span></div><span class="t" style="width:${x.rev/mx*100}%"></span></div>`).join(''):`<p class="empty">${esc(t('nothing'))}</p>`;
+ const bm=[...MET,'deposit'].map(k=>({k,v:R.pays.filter(p=>(p.method||'cash')===k).reduce((s,p)=>s+num(p.amount),0)}));const mm=Math.max(1,...bm.map(x=>x.v));
+ $('#rMet').innerHTML=bm.map(x=>`<div class="hb"><div><span>${esc(t(x.k==='deposit'?'deposit_m':x.k))}</span><span class="nw">${kip(x.v)} <span class="mt">${R.coll?Math.round(x.v/R.coll*100):0}%</span></span></div><span class="t" style="width:${x.v/mm*100}%;background:var(--lime)"></span></div>`).join('');
+ $('#rMet').innerHTML+=`<h2 style="margin-top:14px">${esc(t('byCur'))}</h2>`+(curRows(R).map(x=>`<div class="hb"><div><span>${esc(t(x.c))} · ${esc(t(x.m))}</span><span class="nw">${money(x.v,x.c)}</span></div></div>`).join('')||`<p class="empty">${esc(t('nothing'))}</p>`);
+ const bc=COST.map(k=>({k,v:R.cs.filter(c=>c.type===k).reduce((s,c)=>s+num(c.amount),0)})).filter(x=>x.v);const cm=Math.max(1,...bc.map(x=>x.v));
+ $('#rCost').innerHTML=bc.length?bc.sort((a,b)=>b.v-a.v).map(x=>`<div class="hb"><div><span>${esc(t('c_'+x.k))}</span><span class="nw">${kip(x.v)}</span></div><span class="t" style="width:${x.v/cm*100}%;background:var(--warn)"></span></div>`).join(''):`<p class="empty">${esc(t('nothing'))}</p>`;
+ const by={};R.logs.forEach(l=>{by[l.by||'']=(by[l.by||'']||0)+1});const sm=Math.max(1,...Object.values(by));
+ $('#rStaff').innerHTML=Object.keys(by).length?Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([id,n])=>`<div class="hb"><div><span>${esc(nm(id))}</span><span class="nw">${n} ${esc(t('acts'))}</span></div><span class="t" style="width:${n/sm*100}%"></span></div>`).join(''):`<p class="empty">${esc(t('nothing'))}</p>`;
+ $('#rLog').innerHTML=S.logs.length?S.logs.slice(0,60).map(l=>`<li><span class="tm mt">${fdt(l.at)}</span><span><b>${esc(nm(l.by))}</b> ${esc(t('l_'+l.k))}<span class="mt"> · ${esc(l.txt)}</span></span></li>`).join(''):`<li class="empty">${esc(t('nothing'))}</li>`;
+}
+const curRows=R=>CUR.flatMap(c=>MET.map(m=>({c,m,v:R.pays.filter(p=>(p.cur||'LAK')===c&&(p.method||'cash')===m).reduce((s,p)=>s+num(c==='THB'?p.amt:p.amount),0)}))).filter(x=>x.v);
+function repText(){const R=repData();
+ return `EVCNX Vientiane · ${t('rep')} ${R.m}\n${t('income')}: ${kip(R.coll)}\n${t('expense')}: ${kip(R.exp)}\n${t('profit')}: ${kip(R.coll-R.exp)} (${eq(R.coll-R.exp)})\n${t('nBook')}: ${R.started.length} · ${t('util')} ${R.util.toFixed(0)}%\n${t('outstanding')}: ${kip(R.out)}\n${t('depDue')}: ${kip(R.due)}\n${t('depHeld')}: ${kip(R.held)}\n\n${t('byCur')}:\n${curRows(R).map(x=>`- ${t(x.c)} ${t(x.m)}: ${money(x.v,x.c)}`).join('\n')||'-'}\n\n${t('byCar')}:\n`+R.per.filter(x=>x.rev||x.exp).map(x=>`- ${x.c.plate} ${x.c.model}: ${kip(x.rev)}${x.exp?` (${t('costs')} ${kip(x.exp)})`:''}`).join('\n')+`\n\n${t('dep_toRefund')}:\n`+(S.bookings.filter(b=>depS(b)==='toRefund').map(b=>`- ${cus(b.customerId)?.name||''} · ${car(b.carId)?.plate||''} · ${kip(num(b.deposit)-num(b.depDeduct))}`).join('\n')||'-')}
+async function copyText(txt,title){try{await navigator.clipboard.writeText(txt);toast(t('copied'))}catch(e){dF.innerHTML=`<h2>${esc(title)}</h2><textarea rows="12" style="width:100%">${esc(txt)}</textarea><div class="dact"><button type="button" id="dX">OK</button></div>`;onSave=null;onInput=null;dF._fields=[];$('#dX').onclick=()=>dlg.close();dlg.showModal()}}
+$('#copyRep').addEventListener('click',()=>copyText(repText(),t('copyRep')));
+function rRates(){const a=document.activeElement;if(a!==$('#rTHB'))$('#rTHB').value=S.rates.thb;if(a!==$('#rUSD'))$('#rUSD').value=S.rates.usd}
+
+/* dialog forms */
+const dlg=$('#dlg'),dF=$('#dlgF');let onSave=null,onInput=null;
+function field(f,v){const id='f_'+f.k,lab=esc(t(f.l||f.k)),req=f.req?' required':'';v=v??'';
+ if(f.type==='select')return `<label class="${f.w?'w':''}"><span>${lab}</span><select id="${id}" name="${f.k}"${req}>${f.opts.map(([o,l])=>`<option value="${esc(o)}"${String(o)===String(v)?' selected':''}>${esc(l)}</option>`).join('')}</select></label>`;
+ if(f.type==='textarea')return `<label class="w"><span>${lab}</span><textarea id="${id}" name="${f.k}" rows="2">${esc(v)}</textarea></label>`;
+ if(f.type==='checkbox')return `<label class="cb w"><input type="checkbox" id="${id}" name="${f.k}"${v?' checked':''}><span>${lab}</span></label>`;
+ return `<label class="${f.w?'w':''}"><span>${lab}</span><input id="${id}" name="${f.k}" type="${f.type||'text'}" value="${esc(v)}"${f.type==='number'?' step="any" min="0"':''}${req}></label>`}
+const MONEY=['dayRate','discount','deposit','amount','extra','depDeduct'];
+function showMoney(e,k,c){const shown=k===''?'':String(inCur(k,c,curB));e.value=shown;e.dataset.kip=k;e.dataset.shown=shown}
+const readKip=(e,c)=>e.value===''?'':e.value===e.dataset.shown?num(e.dataset.kip):toKip(e.value,c,curB);
+function openForm(title,fields,vals,save,inp,extraHTML){dF.innerHTML=`<h2>${esc(title)}</h2>${extraHTML||''}<div class="fg">${fields.map(f=>field(f,vals[f.k])).join('')}</div><div class="calc" id="calc" ${inp?'':'hidden'}></div><div class="dact"><button type="button" id="dX">${esc(t('cancel'))}</button><button class="p" type="submit">${esc(t('save'))}</button></div>`;
+ onSave=save;onInput=inp;$('#dX').onclick=()=>dlg.close();
+ const sel=fields.some(f=>f.k==='cur')?$('#f_cur'):null;if(sel){if(!sel.value)sel.value='THB';sel.dataset.prev=sel.value;fields.forEach(f=>{const e=$('#f_'+f.k);if(e&&MONEY.includes(f.k)){const v=vals[f.k];showMoney(e,v===undefined||v===null||v===''?'':num(v),sel.value)}})}
+ dF._fields=fields;dlg.showModal();if(inp)inp(getVals(fields))}
+function getVals(fields){const o={},c=fields.some(f=>f.k==='cur')?$('#f_cur').value:null;fields.forEach(f=>{const e=$('#f_'+f.k);if(!e)return;if(c&&MONEY.includes(f.k)){o[f.k]=readKip(e,c);return}o[f.k]=f.type==='checkbox'?e.checked:f.type==='number'?(e.value===''?'':num(e.value)):e.value.trim()});return o}
+dF.addEventListener('input',()=>{if(onInput)onInput(getVals(dF._fields))});
+// เปลี่ยนสกุลเงิน แล้วแปลงตัวเลขทุกช่องเงินให้ตาม
+dF.addEventListener('change',e=>{const el=e.target;if(el.name!=='cur')return;const from=el.dataset.prev;el.dataset.prev=el.value;dF._fields.forEach(f=>{const x=$('#f_'+f.k);if(x&&MONEY.includes(f.k))showMoney(x,readKip(x,from),el.value)});if(onInput)onInput(getVals(dF._fields))});
+dF.addEventListener('submit',async e=>{e.preventDefault();if(!onSave)return;const btn=dF.querySelector('[type=submit]');btn.disabled=true;try{const ok=await onSave(getVals(dF._fields));if(ok!==false)dlg.close()}catch(_){}finally{btn.disabled=false}});
+function confirmBox(msg,fn){dF.innerHTML=`<h2>${esc(msg)}</h2><div class="dact"><button type="button" id="dX">${esc(t('no'))}</button><button class="p" type="submit">${esc(t('yes'))}</button></div>`;dF._fields=[];onInput=null;onSave=async()=>{await fn()};$('#dX').onclick=()=>dlg.close();dlg.showModal()}
+
+const carF=[{k:'plate',req:1},{k:'model',req:1},{k:'color'},{k:'seats',type:'number'},{k:'rangeKm',l:'range',type:'number'},{k:'battery',type:'number'},{k:'odo',type:'number'},{k:'status',type:'select',opts:CST.map(s=>[s,t(s)])},{k:'dayRate',type:'number',req:1},{k:'deposit',type:'number'},{k:'nextService',type:'date'},{k:'note',type:'textarea'}];
+function editCar(id){const c=id?car(id):{status:'available',battery:100,seats:5};curB=null;const F=[curF('cur'),...carF].map(f=>f.k==='status'?{...f,opts:CST.map(s=>[s,t(s)])}:f);
+ openForm(id?`${t('edit')} ${c.plate}`:t('newCar'),F,c,async v=>{delete v.cur;v.battery=Math.max(0,Math.min(100,num(v.battery)));const ref=id?db.doc('cars/'+id):db?db.collection('cars').doc():null;await W(()=>id?ref.update({...v,by:me||''}):ref.set({...v,by:me||'',createdAt:new Date().toISOString()}),id?'carEdit':'carNew',v.plate+' · '+v.model)})}
+const cuF=[{k:'name',req:1,w:1},{k:'phone',req:1},{k:'nation'},{k:'idNo'},{k:'license'},{k:'licExp',type:'date'},{k:'blacklist',type:'checkbox'},{k:'note',type:'textarea'}];
+function editCu(id){const c=id?cus(id):{nation:'Lao'};openForm(id?`${t('edit')} ${c.name}`:t('newCust'),cuF,c,async v=>{const ref=id?db.doc('customers/'+id):db?db.collection('customers').doc():null;await W(()=>id?ref.update({...v,by:me||''}):ref.set({...v,by:me||'',createdAt:new Date().toISOString()}),id?'cuEdit':'cuNew',v.name)})}
+function clash(b,id){return S.bookings.some(o=>o.id!==id&&o.carId===b.carId&&(o.status==='reserved'||o.status==='active')&&new Date(b.start)<new Date(o.end)&&new Date(b.end)>new Date(o.start))}
+function editBk(id){const b=id?S.bookings.find(x=>x.id===id):{start:nowLocal(),end:addDays(nowLocal(),1)};
+ curB=b;const F=[curF('cur'),{k:'customerId',l:'customer',type:'select',req:1,w:1,opts:[['','—'],...[...S.customers].sort((a,c)=>String(a.name).localeCompare(c.name)).map(c=>[c.id,`${c.name}${c.blacklist?' ⛔':''} · ${c.phone||''}`])]},
+  {k:'carId',l:'car',type:'select',req:1,w:1,opts:[['','—'],...[...S.cars].sort((a,c)=>String(a.plate).localeCompare(c.plate)).map(c=>[c.id,`${c.plate} · ${c.model} · ${baht(c.dayRate,b)}/${t('days')} · ${t(c.status)}`])]},
+  {k:'start',type:'datetime-local',req:1},{k:'end',type:'datetime-local',req:1},{k:'dayRate',type:'number'},{k:'discount',type:'number'},{k:'deposit',type:'number'},{k:'note',type:'textarea'}];
+ const fill=v=>{const c=car(v.carId);const r=v.dayRate===''?num(c?.dayRate):v.dayRate;const x={...b,...v,dayRate:r,deposit:v.deposit===''?num(c?.deposit):v.deposit};const bad=new Date(x.end)<=new Date(x.start);
+  $('#calc').innerHTML=bad?`<span class="al-bad">${esc(t('badDates'))}</span>`:`${days(x)} ${esc(t('days'))} × ${baht(r,x)} − ${baht(x.discount,x)} = <b>${baht(total(x),x)}</b> <span class="mt">${kip(total(x))}</span><br>${esc(t('deposit'))}: <b>${baht(x.deposit,x)}</b> <span class="mt">${kip(x.deposit)}</span>${v.carId&&clash(x,id)?`<br><span class="al-bad">${esc(t('conflict'))}</span>`:''}${cus(v.customerId)?.blacklist?`<br><span class="al-bad">${esc(t('blocked'))}</span>`:''}`;return x};
+ openForm(id?t('edit')+' '+t('bookT'):t('newBook').replace('+ ',''),F,b,async v=>{const x=fill(v);if(new Date(x.end)<=new Date(x.start)){toast(t('badDates'),1);return false}if(clash(x,id)){toast(t('conflict'),1);return false}
+  if(b.status!=='returned'&&b.status!=='cancelled'&&cus(x.customerId)?.blacklist){toast(t('blocked'),1);return false}
+  const o={costs:b.costs||[],by:b.by||me||'',carId:x.carId,customerId:x.customerId,start:x.start,end:x.end,dayRate:num(x.dayRate),discount:num(x.discount),deposit:num(x.deposit),note:x.note||'',status:b.status||'reserved',depStatus:b.depStatus||'pending',payments:b.payments||[],extra:num(b.extra),extraNote:b.extraNote||'',createdAt:b.createdAt||new Date().toISOString(),thbRate:rate(b)};
+  for(const k of ['pickBat','pickOdo','retBat','retOdo','handAt','retAt','depDeduct','depReason','depRefund','depRefundAt','depRefundMethod','retBy','depRefundBy','depCur','depMethod','depRefundCur','place','retPlace','handNote','retNote','handBy','fromApp'])if(b[k]!=null)o[k]=b[k];
+  const ref=id?db.doc('bookings/'+id):db?db.collection('bookings').doc():null;await W(()=>ref.set(o),id?'bkEdit':'bkNew',`${cus(o.customerId)?.name||''} · ${car(o.carId)?.plate||''} · ${fdt(o.start)}`)},fill)}
+const CUR=['THB','LAK'];
+const curF=(k,l)=>({k,l,type:'select',opts:CUR.map(c=>[c,t(c)])});
+const pf=()=>[{k:'amount',type:'number'},curF('cur'),{k:'method',type:'select',opts:MET.map(m=>[m,t(m)])}];
+const rate=b=>num(b&&b.thbRate)||num(S.rates.thb)||640;
+const inCur=(k,c,b)=>c==='THB'?Math.round(num(k)/rate(b)*100)/100:Math.round(num(k));
+const toKip=(a,c,b,due)=>{const k=Math.round(c==='THB'?num(a)*rate(b):num(a));return due!=null&&Math.abs(k-due)<rate(b)?due:k};
+const baht=(k,b)=>'฿'+inCur(k,'THB',b).toLocaleString('en-US');
+const money=(a,c)=>c==='THB'?'฿'+num(a).toLocaleString('en-US'):kip(a);
+const snap=(k,due,b)=>Math.abs(num(k)-due)<rate(b)?due:num(k);
+const payRec=(v,b,due)=>({amount:snap(v.amount,due,b),cur:v.cur,amt:inCur(v.amount,v.cur,b),rate:rate(b),method:v.method,at:stamp(),by:me||'',kind:'rent'});
+let curB=null;
+function handover(id){const b=S.bookings.find(x=>x.id===id);if(!b)return;const c=car(b.carId),bal=total(b)-paid(b);
+ if(cus(b.customerId)?.blacklist)return toast(t('blocked'),1);
+ if(c?.status==='rented'||c?.status==='maintenance'||S.bookings.some(o=>o.id!==id&&o.carId===b.carId&&o.status==='active'))return toast(t('carBusy'),1);
+ curB=b;const F=[{k:'pickBat',l:'battery',type:'number',req:1},{k:'pickOdo',l:'odo',type:'number',req:1},curF('cur'),...pf().filter(f=>f.k!=='cur'),{k:'depGot',type:'checkbox'},curF('depCur'),{k:'depMethod',type:'select',opts:MET.map(m=>[m,t(m)])}];
+ openForm(`${t('handover')} · ${c?.plate||''}`,F,{pickBat:c?.battery,pickOdo:c?.odo,amount:Math.max(0,bal),cur:'THB',method:'cash',depCur:'THB',depMethod:'cash',depGot:b.depStatus!=='pending'||!b.deposit},async v=>{
+  const pays=[...(b.payments||[])];if(num(v.amount)>0)pays.push(payRec(v,b,Math.max(0,bal)));
+  await W(async()=>{await db.doc('bookings/'+id).update({...(v.depGot&&num(b.deposit)?{depCur:v.depCur,depMethod:v.depMethod}:{}),status:'active',pickBat:num(v.pickBat),pickOdo:num(v.pickOdo),payments:pays,depStatus:v.depGot&&num(b.deposit)?'held':(b.depStatus||'pending'),handAt:new Date().toISOString()});if(c)await db.doc('cars/'+c.id).update({status:'rented',battery:num(v.pickBat),odo:num(v.pickOdo)})},'hand',`${cus(b.customerId)?.name||''} · ${c?.plate||''}${num(v.amount)>0?' · '+money(inCur(v.amount,v.cur,b),v.cur)+' '+t(v.method):''}`)},null,
+  `<p class="sub">${esc(cus(b.customerId)?.name||'')} · ${fdt(b.start)} → ${fdt(b.end)} · ${esc(t('total'))} ${kip(total(b))} (${baht(total(b),b)}) · ${esc(t('deposit'))} ${kip(b.deposit)} (${baht(b.deposit,b)})</p>`)}
+function giveBack(id){const b=S.bookings.find(x=>x.id===id);if(!b)return;const c=car(b.carId),held=depS(b)==='held',dep=num(b.deposit);
+ const F=[{k:'retBat',l:'battery',type:'number',req:1},{k:'retOdo',l:'odo',type:'number',req:1},curF('cur'),{k:'extra',type:'number'},{k:'extraNote'},...pf().filter(f=>f.k!=='cur'),
+  ...(held?[{k:'depDeduct',type:'number'},{k:'depReason'},{k:'depNow',type:'checkbox'},curF('refundCur'),{k:'refundMethod',type:'select',opts:MET.map(m=>[m,t(m)])}]:[])];
+ curB=b;const calc=v=>{const x={...b,extra:num(v.extra)};const got_=num(v.amount);const ded=held?Math.min(dep,num(v.depDeduct)):0;let bal=total(x)-paid(b)-got_-ded;if(Math.abs(bal)<rate(b))bal=0;$('#calc').innerHTML=`${esc(t('total'))} <b>${kip(total(x))}</b> · ${esc(t('paid'))} ${kip(paid(b)+got_+ded)} · ${esc(t('balance'))} <b style="color:${bal>0?'var(--bad)':'inherit'}">${kip(Math.max(0,bal))} (${baht(Math.max(0,bal),b)})</b>${held?`<br>${esc(t('deps'))} ${kip(dep)} − ${esc(t('deducted'))} ${kip(ded)} = <b>${esc(t('refunded'))} ${kip(dep-ded)} (${baht(dep-ded,b)})</b>`:''}${v.retOdo&&b.pickOdo!=null?`<br>${num(v.retOdo)-num(b.pickOdo)} ${esc(t('rangeLeft'))}`:''}`};
+ const bal0=Math.max(0,total(b)-paid(b));
+ openForm(`${t('ret')} · ${c?.plate||''}`,F,{retBat:'',retOdo:'',extra:b.extra||0,extraNote:b.extraNote||'',amount:bal0,cur:'THB',refundCur:b.depCur||'THB',method:'cash',depDeduct:0,depReason:'',depNow:true,refundMethod:'cash'},async v=>{
+  const x={...b,extra:num(v.extra)};const pays=[...(b.payments||[])];if(num(v.amount)>0)pays.push(payRec(v,b,Math.max(0,total(x)-paid(b)-(held?Math.min(dep,num(v.depDeduct)):0))));
+  const ded=held?Math.min(dep,num(v.depDeduct)):0;if(ded>0)pays.push({amount:ded,method:'deposit',at:stamp(),by:me||'',kind:'deposit',note:v.depReason||''});
+  const bat=Math.max(0,Math.min(100,num(v.retBat)));const u={status:'returned',retBat:bat,retOdo:num(v.retOdo),extra:x.extra,extraNote:v.extraNote,payments:pays,retAt:new Date().toISOString(),retBy:me||''};
+  if(held){u.depDeduct=ded;u.depReason=v.depReason||'';if(ded>=dep)u.depStatus='kept';else if(v.depNow){u.depStatus='refunded';u.depRefund=dep-ded;u.depRefundAt=stamp();u.depRefundMethod=v.refundMethod;u.depRefundCur=v.refundCur;u.depRefundBy=me||''}else u.depStatus='toRefund'}
+  await W(async()=>{await db.doc('bookings/'+id).update(u);if(c)await db.doc('cars/'+c.id).update({status:bat<40?'charging':'available',battery:bat,odo:num(v.retOdo)})},'ret',`${cus(b.customerId)?.name||''} · ${c?.plate||''}${ded?` · ${t('deducted')} ${kip(ded)} (${v.depReason||'-'})`:''}${u.depStatus==='refunded'?` · ${t('refunded')} ${kip(u.depRefund)}`:''}`)},calc,
+  `<p class="sub">${esc(cus(b.customerId)?.name||'')} · ${esc(t('start'))} ${fdt(b.start)} · ${esc(t('battery'))} ${esc(b.pickBat??'')} · ${esc(t('odo'))} ${esc(b.pickOdo??'')} · ${esc(t('dep_'+depS(b)))} ${kip(dep)}</p>`)}
+function refund(id){const b=S.bookings.find(x=>x.id===id);if(!b)return;curB=b;const due=num(b.deposit)-num(b.depDeduct);
+ openForm(`${t('doRefund')} · ${cus(b.customerId)?.name||''}`,[{k:'amount',l:'refundAmt',type:'number',req:1},curF('cur'),{k:'m',l:'refundMethod',type:'select',opts:MET.map(m=>[m,t(m)])}],{amount:due,cur:b.depCur||'THB',m:'transfer'},async v=>{
+  await W(()=>db.doc('bookings/'+id).update({depStatus:'refunded',depRefund:snap(v.amount,due,b),depRefundCur:v.cur,depRefundAt:stamp(),depRefundMethod:v.m,depRefundBy:me||''}),'refund',`${cus(b.customerId)?.name||''} · ${money(inCur(v.amount,v.cur,b),v.cur)} · ${t(v.m)}`)},null,
+  `<p class="sub">${esc(t('deps'))} ${kip(b.deposit)} · ${esc(t('deducted'))} ${kip(b.depDeduct)}${b.depReason?' ('+esc(b.depReason)+')':''}</p>`)}
+function costs(id){const b=S.bookings.find(x=>x.id===id);if(!b)return;curB=b;
+ const list=(b.costs||[]).map((c,i)=>`<li><span class="tm">${baht(c.amount,b)}</span><span>${esc(t('c_'+c.type))}${c.note?' · '+esc(c.note):''}<span class="mt"> · ${fdt(c.at)} · ${esc(nm(c.by))}</span></span><span style="margin-left:auto"><button type="button" class="s d" data-act="costDel" data-id="${esc(id)}" data-i="${i}">${esc(t('del'))}</button></span></li>`).join('');
+ openForm(`${t('costs')} · ${car(b.carId)?.plate||''} · ${cus(b.customerId)?.name||''}`,[curF('cur'),{k:'type',l:'costType',type:'select',opts:COST.map(c=>[c,t('c_'+c)])},{k:'amount',type:'number',req:1},{k:'note',w:1}],{type:'charge'},async v=>{if(num(v.amount)<=0)return false;
+  const cs=[...(b.costs||[]),{type:v.type,amount:num(v.amount),note:v.note||'',at:stamp(),by:me||''}];await W(()=>db.doc('bookings/'+id).update({costs:cs}),'cost',`${car(b.carId)?.plate||''} · ${t('c_'+v.type)} ${kip(v.amount)}${v.note?' · '+v.note:''}`)},null,
+  `<p class="sub">${esc(t('income'))} ${kip(total(b))} · ${esc(t('costs'))} ${kip(cost(b))} · <b>${esc(t('profit'))} ${kip(total(b)-cost(b))}</b></p>${list?`<ul class="list" style="margin-bottom:12px">${list}</ul>`:''}`)}
+function delCost(id,i){const b=S.bookings.find(x=>x.id===id);if(!b||!b.costs||!b.costs[i])return;const c=b.costs[i];const cs=b.costs.filter((_,k)=>k!==i);
+ W(()=>db.doc('bookings/'+id).update({costs:cs}),'costDel',`${car(b.carId)?.plate||''} · ${t('c_'+c.type)} ${kip(c.amount)}`).then(()=>{dlg.close();costs(id)}).catch(()=>{})}
+function payment(id){const b=S.bookings.find(x=>x.id===id);if(!b)return;curB=b;const F=[curF('cur'),...pf().filter(f=>f.k!=='cur')];
+ openForm(`${t('pay')} · ${cus(b.customerId)?.name||''}`,F,{amount:Math.max(0,total(b)-paid(b)),cur:'THB',method:'transfer'},async v=>{if(num(v.amount)<=0)return false;const pays=[...(b.payments||[]),payRec(v,b,Math.max(0,total(b)-paid(b)))];await W(()=>db.doc('bookings/'+id).update({payments:pays}),'pay',`${cus(b.customerId)?.name||''} · ${money(inCur(v.amount,v.cur,b),v.cur)} · ${t(v.method)}`)})}
+async function copyB(id){const b=S.bookings.find(x=>x.id===id);if(!b)return;const c=car(b.carId),u=cus(b.customerId);
+ const txt=`EVCNX Vientiane\n${t('customer')}: ${u?.name||''} (${u?.phone||''})\n${t('car')}: ${c?.model||''} ${c?.plate||''}\n${t('start')}: ${fdt(b.start)}\n${t('end')}: ${fdt(b.end)}\n${days(b)} ${t('days')} × ${kip(b.dayRate)}\n${t('total')}: ${baht(total(b),b)} (${kip(total(b))})\n${t('paid')}: ${baht(paid(b),b)} (${kip(paid(b))})\n${t('balance')}: ${baht(Math.max(0,total(b)-paid(b)),b)} (${kip(Math.max(0,total(b)-paid(b)))})\n${t('deposit')}: ${baht(b.deposit,b)} (${kip(b.deposit)})`;
+ copyText(txt,t('copy'))}
+
+document.addEventListener('click',e=>{const cc=e.target.closest('[data-car]');if(cc){editCar(cc.dataset.car);return}
+ const a=e.target.closest('[data-act]');if(!a)return;const id=a.dataset.id;
+ ({carEdit:()=>editCar(id),cuEdit:()=>editCu(id),bkEdit:()=>editBk(id),hand:()=>handover(id),ret:()=>giveBack(id),pay:()=>payment(id),copy:()=>copyB(id),
+  carDel:()=>{if(S.bookings.some(b=>b.carId===id&&(b.status==='reserved'||b.status==='active')))return toast(t('inUse'),1);confirmBox(t('confirmDel'),()=>W(()=>db.doc('cars/'+id).delete(),'carDel',car(id)?.plate))},
+  cuDel:()=>{if(S.bookings.some(b=>b.customerId===id&&(b.status==='reserved'||b.status==='active')))return toast(t('inUse'),1);confirmBox(t('confirmDel'),()=>W(()=>db.doc('customers/'+id).delete(),'cuDel',cus(id)?.name))},
+  bkCancel:()=>confirmBox(t('confirmCancel'),()=>W(()=>db.doc('bookings/'+id).update({status:'cancelled'}),'bkCancel',(()=>{const b=S.bookings.find(x=>x.id===id);return b?`${cus(b.customerId)?.name||''} · ${car(b.carId)?.plate||''}`:''})())),cost:()=>costs(id),refund:()=>refund(id),costDel:()=>delCost(id,+a.dataset.i)})[a.dataset.act]?.()});
+$('#copyAll').onclick=()=>{const dt=s=>`${fd(String(s).slice(0,10))} ${String(s).slice(11,16)}`;
+ const L=S.bookings.filter(b=>b.status!=='cancelled'&&!/^b0[1-5]$/.test(b.id)).sort((a,b)=>String(a.start).localeCompare(b.start)).map(b=>`- ${cus(b.customerId)?.name||'—'} | ${car(b.carId)?.model||''} ${car(b.carId)?.plate||''} | รับ ${dt(b.start)} คืน ${dt(b.end)} | ค่าเช่า ${baht(total(b),b)} จ่ายแล้ว ${baht(paid(b),b)} ค้าง ${baht(Math.max(0,total(b)-paid(b)),b)} | มัดจำ ${baht(b.deposit,b)} ${t('dep_'+depS(b))} | ${t(b.status)}`);
+ copyText(L.join('\n')||'ไม่มีการจอง',t('copyOffice'))};
+$('#addCar').onclick=()=>editCar();$('#addCu').onclick=()=>editCu();$('#addBk').onclick=()=>editBk();
+['#carQ','#carF'].forEach(s=>$(s).addEventListener('input',rCars));['#bkQ','#bkF'].forEach(s=>$(s).addEventListener('input',rBooks));['#dpQ','#dpF'].forEach(s=>$(s).addEventListener('input',rDeps));$('#cuQ').addEventListener('input',rCust);
+$('#mon').value=todayS().slice(0,7);$('#mon').addEventListener('input',rRep);
+$('#rateF').addEventListener('submit',async e=>{e.preventDefault();const v={thb:num($('#rTHB').value),usd:num($('#rUSD').value)};if(!v.thb||!v.usd)return;try{await W(()=>db.doc('config/rates').set(v),'rates',`1 THB = ${v.thb} LAK · 1 USD = ${v.usd} LAK`)}catch(_){}});
+
+applyLang();route();
+let timer=setTimeout(()=>note(t('offline')),10000);
+const done=()=>{if(got.cars&&got.customers&&got.bookings){clearTimeout(timer);note('')}};
+(async()=>{try{db=await claude.use('db')}catch(e){db=null}
+ if(!db){clearTimeout(timer);note(t('nodb'));return}
+ db.doc('staff/check').get().then(s=>{if(!s.exists&&!(s.metadata&&s.metadata.fromCache))location.replace('staff.html')}).catch(()=>{});
+ try{user=await claude.use('user');me=user?await user.id():null;if(me)loadNames([me])}catch(e){user=null}
+ db.collection('logs').orderBy('at','desc').limit(500).onSnapshot(s=>{S.logs=s.docs.map(d=>({...d.data(),id:d.id}));loadNames(S.logs.map(l=>l.by).concat(S.bookings.flatMap(b=>(b.costs||[]).map(c=>c.by).concat([b.depRefundBy]))));render()},()=>{});
+ for(const k of ['cars','customers','bookings'])db.collection(k).onSnapshot(s=>{S[k]=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache){got[k]=1;done()}render()},er=>{clearTimeout(timer);if(er&&['permission_denied','invalid_argument','unauthenticated'].includes(er.code)){location.replace('staff.html');return}note(t('offline')+' ('+(er&&er.code)+')')});
+ db.doc('config/rates').onSnapshot(s=>{if(s.exists)S.rates={...S.rates,...s.data()};render()},()=>{});
+})();
+}
+</script>
+</body></html>
