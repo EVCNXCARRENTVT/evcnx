@@ -10,7 +10,7 @@
    PICTURE: fleet board of cars with big plates and lime battery gauges.
    COLOUR and TYPE: cobalt band, ink on white, electric lime for charge; Noto Sans Thai/Lao.
    LAYOUT: band header + tabs, KPI row, fleet board beside today's desk list; tables below. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0f16);--card:light-dark(#f5f6f8,#151a24);--ink:light-dark(#12151c,#e9ecf3);--mute:light-dark(#5b6272,#9aa2b5);--line:light-dark(#e1e4ea,#262d3b);--pri:#2141d8;--pri2:light-dark(#2141d8,#8096ff);--lime:#c8f23a;--ok:light-dark(#0f7a45,#4fd18b);--warn:light-dark(#a85800,#ffb455);--bad:light-dark(#c0262d,#ff7070)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0f16);--card:light-dark(#f5f6f8,#151a24);--ink:light-dark(#12151c,#e9ecf3);--mute:light-dark(#5b6272,#9aa2b5);--line:light-dark(#e1e4ea,#262d3b);--pri:#0b0d0c;--pri2:light-dark(#2f7a2a,#7ed957);--lime:#7ed957;--ok:light-dark(#0f7a45,#4fd18b);--warn:light-dark(#a85800,#ffb455);--bad:light-dark(#c0262d,#ff7070)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans Thai","Noto Sans Lao",system-ui,sans-serif;overflow-x:clip}
@@ -19,10 +19,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans Tha
 .bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1240px;margin:auto}
 .brand{display:flex;align-items:center;gap:10px;margin-right:auto}
 .brand b{font-size:26px;font-weight:800;letter-spacing:.5px}.brand span{opacity:.8;font-size:14px}
-.top select{background:#1730b0;color:#fff;border:1px solid #4b63e6;border-radius:8px;height:40px;padding:0 10px;font:inherit;font-size:15px}
+.top select{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:8px;height:40px;padding:0 10px;font:inherit;font-size:15px}
 .tabs{display:flex;gap:4px;max-width:1240px;margin:10px auto 0;overflow-x:auto}
-.tabs a{flex:none;color:#dfe5ff;text-decoration:none;padding:11px 16px;border-radius:10px 10px 0 0;font-weight:600;font-size:15px}
-.tabs a.on{background:var(--bg);color:var(--ink)}
+.tabs a{flex:none;color:#cfd8cf;text-decoration:none;padding:11px 16px;border-radius:10px 10px 0 0;font-weight:600;font-size:15px}
+.tabs a.on{background:var(--bg);color:var(--ink);box-shadow:inset 0 3px 0 var(--lime)}
 .tabs a:focus-visible{outline:2px solid var(--lime)}
 main{max-width:1240px;margin:auto;padding:22px max(4vw,16px) 40px}
 .view{display:none}.view.on{display:block}
@@ -90,7 +90,7 @@ pre,.scroll{overflow-x:auto}
 <header class="top">
  <div class="bar">
   <div class="brand"><img src="logo-wide.png" alt="EVCNX Vientiane" style="height:38px;width:auto;display:block;background:#000;border-radius:10px;padding:6px 10px"></div>
-  <a href="staff.html" style="color:#fff;background:#1730b0;border:1px solid #4b63e6;border-radius:8px;height:40px;display:inline-flex;align-items:center;padding:0 12px;text-decoration:none;font-size:15px;font-weight:600">📱 แอป / App</a><span id="me" style="font-size:14px;opacity:.9"></span><select id="lang" aria-label="Language"><option value="th">ไทย</option><option value="lo">ລາວ</option><option value="en">English</option></select>
+  <a href="staff.html" style="color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:8px;height:40px;display:inline-flex;align-items:center;padding:0 12px;text-decoration:none;font-size:15px;font-weight:600">📱 แอป / App</a><span id="me" style="font-size:14px;opacity:.9"></span><select id="lang" aria-label="Language"><option value="th">ไทย</option><option value="lo">ລາວ</option><option value="en">English</option></select>
  </div>
  <nav class="tabs" id="tabs">
   <a href="#dashboard" data-i="dash">ภาพรวม</a><a href="#cars" data-i="cars">รถ</a><a href="#bookings" data-i="book">การจอง</a><a href="#deposits" data-i="deps">เงินประกัน</a><a href="#customers" data-i="cust">ลูกค้า</a><a href="#reports" data-i="rep">รายงาน</a><a href="#rates" data-i="rates">อัตราแลกเปลี่ยน</a>
@@ -146,7 +146,6 @@ pre,.scroll{overflow-x:auto}
  </section>
 </main>
 <footer data-i="foot">ข้อมูลรถและลูกค้าตอนเริ่มต้นเป็นตัวอย่าง แก้ไขหรือลบได้ ข้อมูลทั้งหมดบันทึกในฐานข้อมูลของหน้านี้และเห็นร่วมกันทุกคนที่เปิด</footer>
-<div role="alert" style="position:fixed;left:0;right:0;bottom:0;z-index:8;background:#b3261e;color:#fff;padding:10px 16px;text-align:center;font-size:15px">ย้ายแล้ว: กรุณาใช้แท็บ "ระบบจัดการ" ใน EVCNX AI Agent Office · ข้อมูลที่กรอกที่หน้านี้ ทีม AI จะไม่เห็น</div>
 <dialog id="dlg"><form id="dlgF" method="dialog"></form></dialog>
 <div class="toast" id="toast" role="status"></div>
 <script>
