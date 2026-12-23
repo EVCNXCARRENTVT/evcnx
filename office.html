@@ -363,7 +363,7 @@ function editBk(id){const b=id?S.bookings.find(x=>x.id===id):{start:nowLocal(),e
 const CUR=['THB','LAK'];
 const curF=(k,l)=>({k,l,type:'select',opts:CUR.map(c=>[c,t(c)])});
 const pf=()=>[{k:'amount',type:'number'},curF('cur'),{k:'method',type:'select',opts:MET.map(m=>[m,t(m)])}];
-const rate=b=>num(b&&b.thbRate)||num(S.rates.thb)||640;
+const rate=b=>num(b&&b.thbRate)||num(S.rates.thb)||685;
 const inCur=(k,c,b)=>c==='THB'?Math.round(num(k)/rate(b)*100)/100:Math.round(num(k));
 const toKip=(a,c,b,due)=>{const k=Math.round(c==='THB'?num(a)*rate(b):num(a));return due!=null&&Math.abs(k-due)<rate(b)?due:k};
 const baht=(k,b)=>'฿'+inCur(k,'THB',b).toLocaleString('en-US');

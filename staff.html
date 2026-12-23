@@ -299,8 +299,9 @@ const S={cars:[],customers:[],bookings:[],requests:[],team:[],photos:{},promos:[
 let db=null,user=null,me=null,myName='',role=null,mode=null;const got={};
 const pad=n=>String(n).padStart(2,'0'),dstr=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,todayS=()=>dstr(new Date());
 const num=v=>{const n=Number(v);return isFinite(n)?n:0};
-const kip=n=>'฿'+Math.round(num(n)/num(S.rates.thb||685)).toLocaleString('en-US');
-const MONEY=new Set(['amount','extra','depDeduct','dayRate','dayRateOut','rate7','rate30','deposit','discount','partnerDay']);const RT=()=>num(S.rates.thb||685);
+let RCTX=null;const RT0=()=>num(S.rates.thb||685),nz=(b,x)=>num(x)*RT0()/(num(b?.thbRate)||RT0());
+const kip=n=>'฿'+Math.round(num(n)/(num(RCTX)||RT0())).toLocaleString('en-US');
+const MONEY=new Set(['amount','extra','depDeduct','dayRate','dayRateOut','rate7','rate30','deposit','discount','partnerDay']);
 const thb=n=>'฿'+Math.round(num(n)/num(S.rates.thb||685)).toLocaleString('en-US');
 const eq2=n=>`₭${Math.round(num(n)).toLocaleString('en-US')} · $${Math.round(num(n)/num(S.rates.usd||21700)).toLocaleString('en-US')}`;
 const eq=n=>`≈ ฿${Math.round(num(n)/num(S.rates.thb||640)).toLocaleString('en-US')} · $${Math.round(num(n)/num(S.rates.usd||21700)).toLocaleString('en-US')}`;
@@ -329,15 +330,15 @@ async function copyText(s){try{await navigator.clipboard.writeText(s);toast(t('c
 
 /* generic bottom-sheet form */
 const dlg=$('#dlg'),dF=$('#dlgF');
-function sheet(title,fields,vals,onSave,calc,html){
- dF.innerHTML=`<h3>${esc(title)}</h3>${html||''}`+fields.map(f=>{const id='q_'+f.k,mo=f.type==='number'&&MONEY.has(f.k),v0=vals[f.k]??'',v=mo&&v0!==''?Math.round(num(v0)/RT()):v0;
+function sheet(title,fields,vals,onSave,calc,html){const rt=num(RCTX)||RT0();RCTX=null;
+ dF.innerHTML=`<h3>${esc(title)}</h3>${html||''}`+fields.map(f=>{const id='q_'+f.k,mo=f.type==='number'&&MONEY.has(f.k),v0=vals[f.k]??'',v=mo&&v0!==''?Math.round(num(v0)/rt):v0;
   if(f.type==='checkbox')return `<label class="ck"><input type="checkbox" id="${id}" ${v?'checked':''}>${esc(t(f.l||f.k))}</label>`;
   if(f.type==='select')return `<label for="${id}">${esc(t(f.l||f.k))}</label><select id="${id}">${f.opts.map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(v)?'selected':''}>${esc(b)}</option>`).join('')}</select>`;
   if(f.type==='textarea')return `<label for="${id}">${esc(t(f.l||f.k))}</label><textarea id="${id}">${esc(v)}</textarea>`;
   return `<label for="${id}">${esc(t(f.l||f.k))}</label><input id="${id}" type="${f.type||'text'}" ${f.type==='number'?'inputmode="numeric"':''} value="${esc(v)}" ${f.req?'required':''}>`}).join('')+
   `<div class="calc" id="calc" ${calc?'':'hidden'}></div><div class="acts"><button type="button" class="ghost" id="dX">${esc(t('cancel'))}</button><button type="submit">${esc(t('save'))}</button></div>`;
- const read=()=>Object.fromEntries(fields.map(f=>{const e=$('#q_'+f.k);return [f.k,f.type==='checkbox'?e.checked:(f.type==='number'&&MONEY.has(f.k)&&e.value!=='')?String(Math.round(num(e.value)*RT())):e.value]}));
- if(calc){dF.oninput=()=>calc(read());calc(read())}else dF.oninput=null;
+ const read=()=>Object.fromEntries(fields.map(f=>{const e=$('#q_'+f.k);return [f.k,f.type==='checkbox'?e.checked:(f.type==='number'&&MONEY.has(f.k)&&e.value!=='')?String(Math.round(num(e.value)*rt)):e.value]}));
+ if(calc){const cc=()=>{RCTX=rt;try{calc(read())}finally{RCTX=null}};dF.oninput=cc;cc()}else dF.oninput=null;
  $('#dX').onclick=()=>dlg.close();
  dF.onsubmit=async e=>{e.preventDefault();const b=dF.querySelector('[type=submit]');b.disabled=true;try{if(await onSave(read())!==false)dlg.close()}catch(_){}b.disabled=false};
  dlg.showModal()}
@@ -345,13 +346,13 @@ const payF=()=>[{k:'amount',type:'number'},{k:'method',type:'select',opts:MET.ma
 const clash=(b,id)=>S.bookings.some(o=>o.id!==id&&o.carId===b.carId&&(o.status==='reserved'||o.status==='active')&&new Date(b.start)<new Date(o.end)&&new Date(b.end)>new Date(o.start));
 
 /* staff actions (same fields as the back office) */
-function handover(id){const b=S.bookings.find(x=>x.id===id);if(!b)return;const c=car(b.carId),bal=total(b)-paid(b);
+function handover(id){const b=S.bookings.find(x=>x.id===id);if(!b)return;RCTX=b.thbRate||null;const c=car(b.carId),bal=total(b)-paid(b);
  sheet(`${t('handover')} · ${c?.plate||''}`,[{k:'pickBat',l:'battery',type:'number',req:1},{k:'pickOdo',l:'odo',type:'number',req:1},...payF(),{k:'depGot',type:'checkbox'}],
   {pickBat:c?.battery,pickOdo:c?.odo,amount:Math.max(0,bal),method:'cash',depGot:b.depStatus!=='pending'||!b.deposit},async v=>{
   const pays=[...(b.payments||[])];if(num(v.amount)>0)pays.push({amount:num(v.amount),method:v.method,at:stamp(),by:me||'',kind:'rent'});
   await W(async()=>{await db.doc('bookings/'+id).update({status:'active',pickBat:num(v.pickBat),pickOdo:num(v.pickOdo),payments:pays,depStatus:v.depGot&&num(b.deposit)?'held':(b.depStatus||'pending'),handAt:new Date().toISOString()});if(c)await db.doc('cars/'+c.id).update({status:'rented',battery:num(v.pickBat),odo:num(v.pickOdo)})},'hand',`${cus(b.customerId)?.name||''} · ${c?.plate||''}${num(v.amount)>0?' · '+kip(v.amount):''}`)},null,
   `<p class="sub">${esc(cus(b.customerId)?.name||'')} · ${fdt(b.start)} → ${fdt(b.end)}<br>${esc(t('total'))} ${kip(total(b))} · ${esc(t('balance'))} ${kip(Math.max(0,bal))} · ${esc(t('deposit'))} ${kip(b.deposit)}</p>`)}
-function giveBack(id){const b=S.bookings.find(x=>x.id===id);if(!b)return;const c=car(b.carId),held=depS(b)==='held',dep=num(b.deposit);
+function giveBack(id){const b=S.bookings.find(x=>x.id===id);if(!b)return;RCTX=b.thbRate||null;const c=car(b.carId),held=depS(b)==='held',dep=num(b.deposit);
  const F=[{k:'retBat',l:'battery',type:'number',req:1},{k:'retOdo',l:'odo',type:'number',req:1},{k:'extra',type:'number'},{k:'extraNote'},...payF(),
   ...(held?[{k:'depDeduct',type:'number'},{k:'depReason'},{k:'depNow',type:'checkbox'},{k:'refundMethod',type:'select',opts:MET.map(m=>[m,t(m)])}]:[]),...(b.customerId?[{k:'gift',l:'rwAsk',type:'checkbox'}]:[])];
  const calc=v=>{const x={...b,extra:num(v.extra)},ded=held?Math.min(dep,num(v.depDeduct)):0,bal=total(x)-paid(b)-num(v.amount)-ded;
@@ -363,7 +364,7 @@ function giveBack(id){const b=S.bookings.find(x=>x.id===id);if(!b)return;const c
   if(held){u.depDeduct=ded;u.depReason=v.depReason||'';if(ded>=dep)u.depStatus='kept';else if(v.depNow){u.depStatus='refunded';u.depRefund=dep-ded;u.depRefundAt=stamp();u.depRefundMethod=v.refundMethod;u.depRefundBy=me||''}else u.depStatus='toRefund'}
   await W(async()=>{await db.doc('bookings/'+id).update(u);if(c)await db.doc('cars/'+c.id).update({status:bat<40?'charging':'available',battery:bat,odo:num(v.retOdo)})},'ret',`${cus(b.customerId)?.name||''} · ${c?.plate||''}`);if(v.gift)setTimeout(()=>giveReward(b.customerId,id),350)},calc,
   `<p class="sub">${esc(cus(b.customerId)?.name||'')} · ${esc(t('battery'))} ${esc(b.pickBat??'')} · ${esc(t('odo'))} ${esc(b.pickOdo??'')}</p>`)}
-function payment(id){const b=S.bookings.find(x=>x.id===id);if(!b)return;
+function payment(id){const b=S.bookings.find(x=>x.id===id);if(!b)return;RCTX=b.thbRate||null;
  sheet(`${t('pay')} · ${cus(b.customerId)?.name||''}`,payF(),{amount:Math.max(0,total(b)-paid(b)),method:'transfer'},async v=>{if(num(v.amount)<=0)return false;
   const pays=[...(b.payments||[]),{amount:num(v.amount),method:v.method,at:stamp(),by:me||'',kind:'rent'}];await W(()=>db.doc('bookings/'+id).update({payments:pays}),'pay',`${cus(b.customerId)?.name||''} · ${kip(v.amount)} · ${t(v.method)}`)})}
 function updCar(id){const c=car(id);if(!c)return;
@@ -377,7 +378,7 @@ function approve(rid){const r=S.requests.find(x=>x.id===rid);if(!r)return;const 
  sheet(`${t('approve')} · ${r.name||''}`,F,{carId:r.carId,start:r.start,end:r.end,dayRate:rateOf(c,r.zone,dz(r)),discount:offPct?Math.round(days(r)*rateOf(c,r.zone,dz(r))*offPct/100):0,deposit:num(c?.deposit),reply:''},async v=>{
   if(new Date(v.end)<=new Date(v.start)){toast(t('badDates'),1);return false}if(clash(v)){toast(t('conflict'),1);return false}
   await W(async()=>{let cid=old?.id;if(!cid){const ref=db.collection('customers').doc();await ref.set({name:r.name||'',phone:r.phone||'',nation:r.nation||'',idNo:r.idNo||'',license:r.license||'',licExp:r.licExp||'',blacklist:false,note:r.bank?('🏦 '+r.bank):'',bank:r.bank||'',idPhoto:r.idPhoto||'',licPhoto:r.licPhoto||'',by:me||'',createdAt:new Date().toISOString(),fromApp:r.id});cid=ref.id}else if(r.idPhoto||r.licPhoto){await db.doc('customers/'+cid).update({...(r.idPhoto?{idPhoto:r.idPhoto}:{}),...(r.licPhoto?{licPhoto:r.licPhoto}:{})})}
-   const bref=db.collection('bookings').doc();await bref.set({costs:[],by:me||'',carId:v.carId,customerId:cid,start:v.start,end:v.end,dayRate:num(v.dayRate),discount:num(v.discount),deposit:num(v.deposit),note:[r.zone?('🗺 '+t(r.zone==='out'?'zOut':'zIn')):'',r.place?('📍 '+r.place):'',r.retPlace?('↩ '+r.retPlace):'',r.promoTitle?('🏷 '+r.promoTitle):'',rw?('🎁 '+rw.code+' −'+num(rw.pct)+'%'):'',r.note||''].filter(Boolean).join(' · '),status:'reserved',depStatus:'pending',payments:[],extra:0,extraNote:'',place:r.place||'',retPlace:r.retPlace||'',createdAt:new Date().toISOString(),fromApp:r.id});
+   const bref=db.collection('bookings').doc();await bref.set({costs:[],thbRate:RT0(),by:me||'',carId:v.carId,customerId:cid,start:v.start,end:v.end,dayRate:num(v.dayRate),discount:num(v.discount),deposit:num(v.deposit),note:[r.zone?('🗺 '+t(r.zone==='out'?'zOut':'zIn')):'',r.place?('📍 '+r.place):'',r.retPlace?('↩ '+r.retPlace):'',r.promoTitle?('🏷 '+r.promoTitle):'',rw?('🎁 '+rw.code+' −'+num(rw.pct)+'%'):'',r.note||''].filter(Boolean).join(' · '),status:'reserved',depStatus:'pending',payments:[],extra:0,extraNote:'',place:r.place||'',retPlace:r.retPlace||'',createdAt:new Date().toISOString(),fromApp:r.id});
    await db.doc('requests/'+r.id).update({status:'approved',bookingId:bref.id,carId:v.carId,start:v.start,end:v.end,dayRate:num(v.dayRate),discount:num(v.discount),deposit:num(v.deposit),reply:v.reply||'',doneAt:new Date().toISOString(),doneBy:me||''});if(rw)await db.doc('rewards/'+rw.id).update({status:'used',usedBooking:bref.id,usedAt:new Date().toISOString(),usedBy:me||''})},'bkNew',`${r.name||''} · ${car(v.carId)?.plate||''} · ${fdt(v.start)}`)},calc,
   `<p class="sub">${esc(r.phone||'')}${r.place?' · 📍 '+esc(r.place):''}${r.retPlace?' · ↩ '+esc(r.retPlace):''}${r.bank?'<br>🏦 '+esc(r.bank):''}${r.note?'<br>'+esc(r.note):''}</p>`)}
 function decline(rid){const r=S.requests.find(x=>x.id===rid);if(!r)return;
@@ -389,7 +390,7 @@ function copyConf(rid){const r=S.requests.find(x=>x.id===rid);if(!r)return;const
 const openB=()=>S.bookings.filter(b=>b.status==='reserved'||b.status==='active');
 const newReqs=()=>S.requests.filter(r=>r.status==='new').sort((a,b)=>String(a.createdAt).localeCompare(b.createdAt));
 const bkPic=c=>c&&pic(c)?`<img class="bkpic" src="${esc(pic(c))}" alt="${esc(c.model)}" loading="lazy">`:`<div class="bkpic bkpic0">${carSvg(colOf(c?.color))}</div>`;
-function bkCard(b,kind){const c=car(b.carId),u=cus(b.customerId),bal=Math.max(0,total(b)-paid(b)),k=kind||(b.status==='active'&&new Date(b.end)<new Date()?'overdue':b.status);
+function bkCard(b,kind){const c=car(b.carId),u=cus(b.customerId),bal=nz(b,Math.max(0,total(b)-paid(b))),k=kind||(b.status==='active'&&new Date(b.end)<new Date()?'overdue':b.status);
  return `<div class="card bkc">${bkPic(c)}<div class="bkb"><div class="row"><span class="tm">${fdt(b.status==='reserved'?b.start:b.end)}</span><span class="chip c-${k}">${esc(t(k==='reserved'?'pickup':k==='active'?'dropoff':k))}</span><span class="plate" style="margin-left:auto">${esc(c?.plate||'—')}</span></div>
  <div style="margin-top:6px"><b>${esc(u?.name||'—')}</b> <span class="mt">${esc(u?.phone||'')}</span></div><div class="mt">${esc(c?.model||'')} · ${fdt(b.start)} → ${fdt(b.end)} · ${esc(t('balance'))} <b style="color:${bal?'var(--bad)':'inherit'}">${kip(bal)}</b></div>
  <div class="row" style="margin-top:10px"><button data-act="${b.status==='reserved'?'hand':'ret'}" data-id="${esc(b.id)}">${esc(t(b.status==='reserved'?'handover':'ret'))}</button>${bal?`<button class="ghost" data-act="pay" data-id="${esc(b.id)}">${esc(t('pay'))}</button>`:''}</div></div></div>`}
@@ -456,18 +457,18 @@ function rMine(){const r=S.mine;if(!r){$('#mine').innerHTML=`<p class="empty">${
  ${r.reply?`<div class="calc"><b>${esc(t('staffNote'))}:</b> ${esc(r.reply)}</div>`:''}<div class="mt">${esc(t('reqAt'))} ${fdt(r.createdAt)}</div></div>`}
 
 function rMoney(){const T0=todayS(),M0=T0.slice(0,7),pays=[];S.bookings.forEach(b=>(b.payments||[]).forEach(p=>pays.push({...p,b})));
- const sum=f=>pays.filter(f).reduce((a,p)=>a+num(p.amount),0),owe=S.bookings.filter(b=>b.status!=='cancelled'&&total(b)-paid(b)>0).sort((a,b)=>String(a.end).localeCompare(b.end));
+ const sum=f=>pays.filter(f).reduce((a,p)=>a+nz(p.b,p.amount),0),owe=S.bookings.filter(b=>b.status!=='cancelled'&&total(b)-paid(b)>0).sort((a,b)=>String(a.end).localeCompare(b.end));
  const dep=S.bookings.filter(b=>depS(b)==='toRefund');
- $('#mK').innerHTML=[[t('inToday'),sum(p=>String(p.at||'').slice(0,10)===T0)],[t('inMonth'),sum(p=>String(p.at||'').slice(0,7)===M0)],[t('outAll'),owe.reduce((a,b)=>a+total(b)-paid(b),0)]].map(([a,b])=>`<div><small>${esc(a)}</small><b style="font-size:17px">${kip(b)}</b></div>`).join('');
- $('#mOwed').innerHTML=owe.length?owe.map(b=>`<div class="card"><div class="row"><b class="grow">${esc(cus(b.customerId)?.name||'—')}</b><b style="color:var(--bad)">${kip(total(b)-paid(b))}</b></div><div class="mt">${esc(car(b.carId)?.plate||'')} · ${fdt(b.start)} → ${fdt(b.end)} · ${esc(t(b.status))} · ${esc(t('total'))} ${kip(total(b))}</div><div class="row" style="margin-top:8px"><button data-act="pay" data-id="${esc(b.id)}">${esc(t('pay'))}</button></div></div>`).join(''):`<p class="empty">${esc(t('nothing'))}</p>`;
- $('#mDep').innerHTML=dep.length?dep.map(b=>`<div class="card"><div class="row"><b class="grow">${esc(cus(b.customerId)?.name||'—')}</b><b>${kip(num(b.deposit)-num(b.depDeduct))}</b></div><div class="mt">${esc(cus(b.customerId)?.phone||'')} · ${esc(car(b.carId)?.plate||'')}${num(b.depDeduct)?` · −${kip(b.depDeduct)} ${esc(b.depReason||'')}`:''}</div><div class="row" style="margin-top:8px"><button data-act="refund" data-id="${esc(b.id)}">${esc(t('doRefund'))}</button></div></div>`).join(''):`<p class="empty">${esc(t('nothing'))}</p>`;
+ $('#mK').innerHTML=[[t('inToday'),sum(p=>String(p.at||'').slice(0,10)===T0)],[t('inMonth'),sum(p=>String(p.at||'').slice(0,7)===M0)],[t('outAll'),owe.reduce((a,b)=>a+nz(b,total(b)-paid(b)),0)]].map(([a,b])=>`<div><small>${esc(a)}</small><b style="font-size:17px">${kip(b)}</b></div>`).join('');
+ $('#mOwed').innerHTML=owe.length?owe.map(b=>`<div class="card"><div class="row"><b class="grow">${esc(cus(b.customerId)?.name||'—')}</b><b style="color:var(--bad)">${kip(nz(b,total(b)-paid(b)))}</b></div><div class="mt">${esc(car(b.carId)?.plate||'')} · ${fdt(b.start)} → ${fdt(b.end)} · ${esc(t(b.status))} · ${esc(t('total'))} ${kip(nz(b,total(b)))}</div><div class="row" style="margin-top:8px"><button data-act="pay" data-id="${esc(b.id)}">${esc(t('pay'))}</button></div></div>`).join(''):`<p class="empty">${esc(t('nothing'))}</p>`;
+ $('#mDep').innerHTML=dep.length?dep.map(b=>`<div class="card"><div class="row"><b class="grow">${esc(cus(b.customerId)?.name||'—')}</b><b>${kip(nz(b,num(b.deposit)-num(b.depDeduct)))}</b></div><div class="mt">${esc(cus(b.customerId)?.phone||'')} · ${esc(car(b.carId)?.plate||'')}${num(b.depDeduct)?` · −${kip(nz(b,b.depDeduct))} ${esc(b.depReason||'')}`:''}</div><div class="row" style="margin-top:8px"><button data-act="refund" data-id="${esc(b.id)}">${esc(t('doRefund'))}</button></div></div>`).join(''):`<p class="empty">${esc(t('nothing'))}</p>`;
  {const mb=S.bookings.filter(b=>b.status!=='cancelled'&&String(b.start||'').slice(0,7)===M0);
- $('#mCarP').innerHTML=S.cars.map(c=>{const L=mb.filter(b=>b.carId===c.id),pd=num(S.carcost?.[c.id]?.partnerDay),d=L.reduce((a,b)=>a+days(b),0),rv=L.reduce((a,b)=>a+total(b),0),pc=d*pd,jc=L.reduce((a,b)=>a+(b.costs||[]).reduce((x,k)=>x+num(k.amount),0),0),pf=rv-pc-jc;
+ $('#mCarP').innerHTML=S.cars.map(c=>{const L=mb.filter(b=>b.carId===c.id),pd=num(S.carcost?.[c.id]?.partnerDay),d=L.reduce((a,b)=>a+days(b),0),rv=L.reduce((a,b)=>a+nz(b,total(b)),0),pc=d*pd,jc=L.reduce((a,b)=>a+nz(b,(b.costs||[]).reduce((x,k)=>x+num(k.amount),0)),0),pf=rv-pc-jc;
   return `<div class="card"><div class="row"><b class="grow">${esc(c.model)} <span class="mt">${esc(c.plate||'')}</span></b><b style="color:${pf<0?'var(--bad)':'var(--ok)'}">${kip(pf)}</b></div><div class="mt">${L.length} × · ${d} ${esc(t('days'))} · ${esc(t('rentIn'))} ${kip(rv)}${pd?` · ${esc(t('partnerL'))} −${kip(pc)} (${kip(pd)}${esc(t('perDay'))})`:''}${jc?` · ${esc(t('jobCost'))} −${kip(jc)}`:''}</div>${myRole()==='owner'?`<div class="row" style="margin-top:8px"><button class="ghost" data-act="setPartner" data-id="${esc(c.id)}">${esc(t('setPartner'))}</button></div>`:''}</div>`}).join('')}
  const pt=pays.filter(p=>String(p.at||'').slice(0,10)===T0).sort((a,b)=>String(b.at).localeCompare(a.at));
- $('#mPays').innerHTML=pt.length?pt.map(p=>`<div class="card row"><span class="tm">${esc(String(p.at).slice(11,16))}</span><span class="grow">${esc(cus(p.b.customerId)?.name||'—')} <span class="mt">${esc(t(p.method)||p.method)}</span></span><b>${kip(p.amount)}</b></div>`).join(''):`<p class="empty">${esc(t('nothing'))}</p>`}
+ $('#mPays').innerHTML=pt.length?pt.map(p=>`<div class="card row"><span class="tm">${esc(String(p.at).slice(11,16))}</span><span class="grow">${esc(cus(p.b.customerId)?.name||'—')} <span class="mt">${esc(t(p.method)||p.method)}</span></span><b>${kip(nz(p.b,p.amount))}</b></div>`).join(''):`<p class="empty">${esc(t('nothing'))}</p>`}
 function setPartner(id){const c=car(id);if(!c)return;const o=S.carcost?.[id]||{};sheet(`${t('setPartner')} · ${c.model} ${c.plate||''}`,[{k:'partnerDay',l:'partnerDay',type:'number'}],{partnerDay:num(o.partnerDay)},async v=>{await db.doc('carcost/'+id).set({...o,partnerDay:Math.max(0,num(v.partnerDay)),at:new Date().toISOString(),by:me||''})})}
-function refund(id){const b=S.bookings.find(x=>x.id===id);if(!b)return;const amt=num(b.deposit)-num(b.depDeduct);
+function refund(id){const b=S.bookings.find(x=>x.id===id);if(!b)return;RCTX=b.thbRate||null;const amt=num(b.deposit)-num(b.depDeduct);
  sheet(`${t('doRefund')} · ${cus(b.customerId)?.name||''}`,[{k:'method',l:'refundMethod',type:'select',opts:MET.map(m=>[m,t(m)])}],{method:'transfer'},async v=>{
   await W(()=>db.doc('bookings/'+id).update({depStatus:'refunded',depRefund:amt,depRefundAt:stamp(),depRefundMethod:v.method,depRefundBy:me||''}),'refund',`${cus(b.customerId)?.name||''} · ${kip(amt)} · ${t(v.method)}`)},null,`<p class="sub">${kip(amt)}</p>`)}
 function rTeam(){const L=[...S.team].sort((a,b)=>String(a.name).localeCompare(b.name));
@@ -599,7 +600,7 @@ function setMode(m){mode=m;$('#modeL').textContent=(m==='staff'?t('r_'+(myRole()
 let H0=location.hash.slice(1);
 function route(){if(!mode)return;const v=cur();$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));render()}
 addEventListener('hashchange',route);
-function render(){if(!mode)return;const v=cur();$('#hello').textContent=myName?`${t('hi')} ${myName}`:'';
+function render(){if(!(dlg&&dlg.open))RCTX=null;if(!mode)return;const v=cur();$('#hello').textContent=myName?`${t('hi')} ${myName}`:'';
  const nr=newReqs().length,ra=$('#nav a[data-v=requests]');if(ra){ra.querySelector('em')?.remove();if(nr)ra.insertAdjacentHTML('beforeend',`<em>${nr}</em>`)}
  ({home:rHome,jobs:rJobs,avail:rAvail,cust:rCust,promo:rPromo,money:rMoney,team:rTeam,wait:()=>{},today:rToday,trips:rTrips,fleet:rFleet,requests:rRequests,cars:rCars,book:rBook,mine:rMine})[v]?.()}
 function applyLang(){document.documentElement.lang=['th','lo','en'][LI];$('#lang').value=['th','lo','en'][LI];$$('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));$$('[data-ph]').forEach(e=>e.placeholder=t(e.dataset.ph));if(mode)setMode(mode)}
