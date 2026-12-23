@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th"><head><script>window.EV_SITE="customer"</script><script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script><script src="evdb.js"></script><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b0d0c"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="th"><head><script>window.EV_SITE="customer"</script><script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script><script src="evdb.js"></script><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b0d0c"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>EVCNX เช่ารถไฟฟ้า เวียงจันทน์</title>
 <meta name="claude:search" content="Mobile app for a self-drive electric car rental company with two modes. Staff see today's pick-ups and returns, hand over and check in cars with battery and odometer, take payments and approve booking requests. Customers browse EV cars with range and daily price, send a booking request and follow its status. Cobalt header, lime battery bars, bottom tab bar.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,7 +12,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans Th
 html[lang=lo] body{font-family:"Noto Sans Lao","Noto Sans Thai",system-ui,sans-serif}
 h1,h2,.price,.plate,.tm,.kp b,.brand b{font-family:"Prompt","Noto Sans Thai","Noto Sans Lao",system-ui,sans-serif}
 html[lang=lo] h1,html[lang=lo] h2{font-family:"Noto Sans Lao","Prompt",sans-serif}
-header{background:var(--pri);color:#fff;padding:12px 16px 14px;position:sticky;top:0;z-index:5}
+header{background:var(--pri);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 14px;position:sticky;top:0;z-index:5}
 .hb{max-width:640px;margin:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #lang{order:2}#office,#modeB{order:3;flex:1 1 40%;background:rgba(255,255,255,.14)}#office:not([hidden])~#lang,#modeB:not([hidden])~#lang{order:2}
 .brand{display:flex;align-items:center;gap:10px;margin-right:auto}
@@ -129,6 +129,12 @@ dialog h3{margin:0 0 4px;font-size:21px;font-family:"Prompt",sans-serif;font-wei
 .busyl{margin:8px 0;padding:8px 10px;border-radius:10px;background:#3a1d1d;color:#ffb4b4;font-size:13px;display:flex;flex-wrap:wrap;gap:4px 10px}.busyl b{width:100%}
 .cinfo{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.cinfo summary{cursor:pointer;font-weight:600;color:var(--pri2);min-height:32px;display:flex;align-items:center}.cinfo ul{margin:6px 0 10px;padding-left:20px;color:var(--mute);font-size:14px}.cinfo b{font-size:14px}
 .fleetc{display:block;width:100%;text-align:start;color:var(--ink);font-weight:400;min-height:0}
+@media(max-width:899px){
+ nav{left:0;right:0;bottom:0;max-width:none;border-radius:20px 20px 0 0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:light-dark(#fff,#141a28);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 -6px 24px rgba(14,18,32,.18)}
+ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+ #v-cars .hero svg{max-height:120px;width:auto;margin:4px auto 0}
+ #v-cars .hero h1{font-size:clamp(26px,7vw,34px)}
+}
 @media(min-width:900px){
  main{max-width:1200px;padding:24px 32px}.hb,.note{max-width:1200px}
  .hm-hero{margin:-24px -32px 0;min-height:480px;padding:48px 56px 44px}
