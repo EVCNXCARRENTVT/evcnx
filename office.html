@@ -156,7 +156,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const D={
 dash:['ภาพรวม','ພາບລວມ','Overview'],cars:['รถ','ລົດ','Cars'],book:['การจอง','ການຈອງ','Bookings'],cust:['ลูกค้า','ລູກຄ້າ','Customers'],rep:['รายงาน','ລາຍງານ','Reports'],rates:['อัตราแลกเปลี่ยน','ອັດຕາແລກປ່ຽນ','Exchange rates'],
 hDash:['วันนี้ที่ EVCNX','ມື້ນີ້ທີ່ EVCNX','Today at EVCNX'],fleet:['กระดานรถ','ກະດານລົດ','Fleet board'],schedule:['งานวันนี้','ວຽກມື້ນີ້','Today’s desk'],alerts:['การแจ้งเตือน','ການແຈ້ງເຕືອນ','Alerts'],
-available:['ว่าง','ວ່າງ','Available'],rented:['ถูกเช่า','ກຳລັງເຊົ່າ','Rented'],charging:['กำลังชาร์จ','ກຳລັງສາກ','Charging'],maintenance:['ซ่อมบำรุง','ບຳລຸງຮັກສາ','Maintenance'],
+available:['ว่าง','ວ່າງ','Available'],rented:['ถูกเช่า','ກຳລັງເຊົ່າ','Rented'],charging:['กำลังชาร์จ','ກຳລັງສາກ','Charging'],soon:['เร็วๆ นี้ (Coming soon)','ໄວໆນີ້ (Coming soon)','Coming soon'],maintenance:['ซ่อมบำรุง','ບຳລຸງຮັກສາ','Maintenance'],
 reserved:['จองแล้ว','ຈອງແລ້ວ','Reserved'],active:['กำลังเช่า','ກຳລັງເຊົ່າ','On rent'],returned:['คืนแล้ว','ສົ່ງຄືນແລ້ວ','Returned'],cancelled:['ยกเลิก','ຍົກເລີກ','Cancelled'],
 addCar:['+ เพิ่มรถ','+ ເພີ່ມລົດ','+ Add car'],addCust:['+ เพิ่มลูกค้า','+ ເພີ່ມລູກຄ້າ','+ Add customer'],newBook:['+ จองใหม่','+ ຈອງໃໝ່','+ New booking'],
 save:['บันทึก','ບັນທຶກ','Save'],cancel:['ยกเลิก','ຍົກເລີກ','Cancel'],edit:['แก้ไข','ແກ້ໄຂ','Edit'],del:['ลบ','ລຶບ','Delete'],search:['ค้นหา','ຊອກຫາ','Search'],all:['ทั้งหมด','ທັງໝົດ','All'],
@@ -191,7 +191,7 @@ let LI=0;try{LI=['th','lo','en'].indexOf(localStorage.getItem('evcnx-lang')||'th
 const t=k=>(D[k]||[k])[LI]||(D[k]||[k])[0];
 const S={cars:[],customers:[],bookings:[],logs:[],rates:{thb:685,usd:21700}};
 let db=null,user=null,me=null;const names={};const got={cars:0,customers:0,bookings:0};
-const CST=['available','rented','charging','maintenance'],BST=['reserved','active','returned','cancelled'],MET=['cash','transfer','card'],COST=['charge','clean','deliver','repair','commission','fine','other'];
+const CST=['available','rented','charging','maintenance','soon'],BST=['reserved','active','returned','cancelled'],MET=['cash','transfer','card'],COST=['charge','clean','deliver','repair','commission','fine','other'];
 const pad=n=>String(n).padStart(2,'0');
 const dstr=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const todayS=()=>dstr(new Date());
