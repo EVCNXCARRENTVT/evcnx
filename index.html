@@ -635,7 +635,7 @@ let timer=setTimeout(()=>note(t('offline')),10000);
  db.doc('config/rates').onSnapshot(s=>{if(s.exists)S.rates={...S.rates,...s.data()};render()},()=>{});
  if(me)db.doc('requests/'+me).onSnapshot(s=>{S.mine=s.exists?{...s.data(),id:s.id}:null;render()},()=>{});
  let isStaff=false;try{const ck=await db.doc('staff/check').get();isStaff=!!ck.exists}catch(e){}
- if(!isStaff&&window.EV_SITE!=='staff'){role='cust';setMode('cust');return}
+ if(window.EV_SITE!=='staff'){role='cust';setMode('cust');return}
  role='staff';setMode('staff');
  let teamSeen=0;db.collection('team').onSnapshot(s=>{S.team=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache&&!teamSeen&&me){teamSeen=1;const mine=S.team.find(m=>m.id===me);(mine?db.doc('team/'+me).update({name:myName||mine.name||'',seenAt:new Date().toISOString()}):db.doc('team/'+me).set({name:myName||'',role:'',seenAt:new Date().toISOString()})).catch(()=>{})}if(!isStaff&&RV[S.team.find(m=>m.id===me)?.role]&&myRole()!=='wait'){location.reload();return}if(mode==='staff')setMode('staff');else render()},()=>{});
  if(!isStaff)return;

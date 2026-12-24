@@ -6,7 +6,7 @@
   const C = window.EV_CONFIG || {};
   const SITE = window.EV_SITE || 'customer';
   const ok = C.url && C.key && !/YOUR_/.test(C.url + C.key) && window.supabase;
-  const sb = ok ? window.supabase.createClient(C.url, C.key) : null;
+  const sb = ok ? window.supabase.createClient(C.url, C.key, SITE === 'staff' ? {} : { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'ev-cust' } }) : null;
   window.EV_SB = sb;
 
   const LS = {
@@ -164,6 +164,7 @@
       if (!session && SITE === 'staff') { try { const { data } = await sb.auth.getSession(); session = data.session } catch (e) {} }
       if (!session && SITE === 'staff') { try { const { data } = await sb.auth.getUser(); if (data && data.user) session = { user: data.user } } catch (e) {} }
       if (!session && SITE === 'staff') { await loginBox() }
+      if (SITE === 'staff') return session ? session.user.id : null;
       return session ? session.user.id : (LS.get('ev-anon') || (LS.set('ev-anon', rid()), LS.get('ev-anon')))
     },
     async profiles(ids) {

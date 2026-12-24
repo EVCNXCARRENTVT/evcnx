@@ -14,7 +14,7 @@ h1,h2,.price,.plate,.tm,.kp b,.brand b{font-family:"Prompt","Noto Sans Thai","No
 html[lang=lo] h1,html[lang=lo] h2{font-family:"Noto Sans Lao","Prompt",sans-serif}
 header{background:var(--pri);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 14px;position:sticky;top:0;z-index:5}
 .hb{max-width:640px;margin:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-#lang{order:2}#office,#modeB,#outB{order:3;flex:none;background:rgba(255,255,255,.14)}#office:not([hidden])~#lang,#modeB:not([hidden])~#lang{order:2}
+#lang{order:2}#office,#modeB,#outB,#custL{order:3;flex:none;background:rgba(255,255,255,.14)}#office:not([hidden])~#lang,#modeB:not([hidden])~#lang{order:2}
 .brand{display:flex;align-items:center;gap:10px;margin-right:auto}
 .brand i{width:40px;height:40px;border-radius:50%;background:#000;display:grid;place-items:center;flex:none}
 .brand{flex:1 1 auto}.brand .logo{height:34px;width:auto;display:block}.brand .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.brand>small{font-size:12px;opacity:.8;align-self:flex-end;margin-bottom:1px}.brand b{white-space:nowrap;font-size:21px;font-weight:700;letter-spacing:.3px;line-height:1}.brand small{display:block;font-size:12px;font-weight:500;opacity:.8;margin-top:3px;font-family:"Noto Sans Thai","Noto Sans Lao",sans-serif}
@@ -158,7 +158,7 @@ dialog h3{margin:0 0 4px;font-size:21px;font-family:"Prompt",sans-serif;font-wei
 @media(prefers-color-scheme:dark){:is(main,dialog) button:not(.ghost):not(.slb):not([class*="chip"]):not([role="tab"]):not([data-seg]):not([data-f]):not(.seg button),.btn.lime{background:var(--lime);color:#0b0d0c}.kp div:first-child{background:#1d3a1f;color:#fff}.seg button.on{background:var(--lime);color:#0b0d0c}.kp div:first-child small{color:#b9e6a6}}
 .brand{margin-right:auto}
 .soonh{grid-column:1/-1;margin:22px 0 6px}.soonchip{background:var(--lime);color:#0b0d0c;font-weight:700}.chip.c-soon{background:#1d3a1f;color:var(--lime)}
-header select{max-width:96px}@media(max-width:480px){.hb{gap:6px;flex-wrap:nowrap}.logo{height:26px}header select{max-width:74px}#outB{font-size:0!important;width:38px;padding:0!important;justify-content:center}#outB::before{content:'⏻';font-size:17px}header select,header button,header .btn{padding:0 10px;font-size:13px}.brand small{display:none}}
+header select{max-width:96px}@media(max-width:480px){.hb{gap:6px;flex-wrap:nowrap}.logo{height:26px}header select{max-width:74px}#outB{font-size:0!important;width:38px;padding:0!important;justify-content:center}#custL{font-size:0!important;width:38px;padding:0!important;justify-content:center}#custL::before{content:'🌐';font-size:17px}#outB::before{content:'⏻';font-size:17px}header select,header button,header .btn{padding:0 10px;font-size:13px}.brand small{display:none}}
 .bkc{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:start}.bkpic{width:104px;height:78px;object-fit:cover;border-radius:12px;display:block;background:var(--soft)}.bkpic0{display:grid;place-items:center;overflow:hidden}.bkpic0 svg{width:92%;height:auto}
 .rqpic{width:100%;max-height:170px;object-fit:cover;border-radius:12px;display:block;margin:-4px 0 10px}
 @media(max-width:420px){.bkc{grid-template-columns:76px minmax(0,1fr);gap:10px}.bkpic{width:76px;height:58px}}
@@ -167,7 +167,7 @@ header select{max-width:96px}@media(max-width:480px){.hb{gap:6px;flex-wrap:nowra
 @media(prefers-reduced-motion:reduce){.toast{transition:none}button:active{transform:none}}
 </style></head><body>
 <header><div class="hb"><div class="brand"><img class="logo" src="logo-wide.png" alt="EVCNX Vientiane" height="34"><b class="sr">EVCNX</b><small id="modeL"></small></div>
-<a id="office" class="btn" href="office.html" hidden data-i="office"></a><button id="modeB" hidden></button><button id="outB" type="button" onclick="EV_SIGNOUT()">ออกจากระบบ</button>
+<a id="office" class="btn" href="office.html" hidden data-i="office"></a><button id="modeB" hidden></button><a id="custL" class="btn" href="./" target="_blank" rel="noopener">หน้าลูกค้า</a><button id="outB" type="button" onclick="EV_SIGNOUT()">ออกจากระบบ</button>
 <select id="lang" aria-label="ภาษา / ພາສາ / Language"><option value="th">ไทย</option><option value="lo">ລາວ</option><option value="en">English</option></select></div>
 <div class="hello" id="hello"></div></header>
 <div class="note" id="note" hidden></div>
@@ -635,7 +635,7 @@ let timer=setTimeout(()=>note(t('offline')),10000);
  db.doc('config/rates').onSnapshot(s=>{if(s.exists)S.rates={...S.rates,...s.data()};render()},()=>{});
  if(me)db.doc('requests/'+me).onSnapshot(s=>{S.mine=s.exists?{...s.data(),id:s.id}:null;render()},()=>{});
  let isStaff=false;try{const ck=await db.doc('staff/check').get();isStaff=!!ck.exists}catch(e){}
- if(!isStaff&&window.EV_SITE!=='staff'){role='cust';setMode('cust');return}
+ if(window.EV_SITE!=='staff'){role='cust';setMode('cust');return}
  role='staff';setMode('staff');
  let teamSeen=0;db.collection('team').onSnapshot(s=>{S.team=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache&&!teamSeen&&me){teamSeen=1;const mine=S.team.find(m=>m.id===me);(mine?db.doc('team/'+me).update({name:myName||mine.name||'',seenAt:new Date().toISOString()}):db.doc('team/'+me).set({name:myName||'',role:'',seenAt:new Date().toISOString()})).catch(()=>{})}if(!isStaff&&RV[S.team.find(m=>m.id===me)?.role]&&myRole()!=='wait'){location.reload();return}if(mode==='staff')setMode('staff');else render()},()=>{});
  if(!isStaff)return;
