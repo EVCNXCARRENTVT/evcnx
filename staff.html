@@ -55,6 +55,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 button:disabled{opacity:.5}
 .empty{color:var(--mute);padding:22px 16px;text-align:center;background:var(--card);border-radius:var(--r);border:1.5px dashed var(--line)}
 nav::-webkit-scrollbar{display:none}nav{scrollbar-width:none;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:616px;margin:auto;background:light-dark(rgba(255,255,255,.92),rgba(20,26,40,.92));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:24px;box-shadow:0 10px 30px rgba(14,18,32,.18);display:flex;padding:6px;overflow-x:auto;z-index:6}
+nav.more{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}nav.less{-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%);mask-image:linear-gradient(90deg,transparent,#000 18%)}nav.more.less{-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
 nav a{white-space:nowrap;flex:1 0 64px;text-align:center;text-decoration:none;color:var(--mute);font-size:12px;font-weight:600;padding:7px 4px 6px;position:relative;border-radius:18px;line-height:1.25}
 nav a svg{display:block;margin:0 auto 3px;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 nav a.on{color:#fff;background:var(--pri)}
@@ -155,7 +156,7 @@ dialog h3{margin:0 0 4px;font-size:21px;font-family:"Prompt",sans-serif;font-wei
  #cPromos{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
  #v-book,#v-mine{max-width:820px;margin-inline:auto}
 }
-@media(prefers-color-scheme:dark){:is(main,dialog) button:not(.ghost):not(.slb):not([class*="chip"]):not([role="tab"]):not([data-seg]):not([data-f]):not(.seg button),.btn.lime{background:var(--lime);color:#0b0d0c}.kp div:first-child{background:#1d3a1f;color:#fff}.seg button.on{background:var(--lime);color:#0b0d0c}.kp div:first-child small{color:#b9e6a6}}
+@media(prefers-color-scheme:dark){:is(main,dialog) button:not(.ghost):not(.slb):not(.card):not([class*="chip"]):not([role="tab"]):not([data-seg]):not([data-f]):not(.seg button),.btn.lime{background:var(--lime);color:#0b0d0c}.kp div:first-child{background:#1d3a1f;color:#fff}.seg button.on{background:var(--lime);color:#0b0d0c}.kp div:first-child small{color:#b9e6a6}}
 .brand{margin-right:auto}
 .soonh{grid-column:1/-1;margin:22px 0 6px}.soonc .stage{position:relative}.soonc .stage img,.soonc .stage svg{filter:grayscale(1)}.soonc .stage .soonchip{position:absolute;inset:auto;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);background:rgba(11,13,12,.55);color:#ff2d2d;border:3px solid #ff2d2d;border-radius:10px;padding:6px 16px;font:900 clamp(20px,6vw,30px)/1.1 'Prompt',system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;box-shadow:0 4px 18px rgba(0,0,0,.35);text-shadow:0 1px 2px rgba(0,0,0,.4)}.soonc .stage .soonchip::before{display:none}.chip.c-soon{background:#1d3a1f;color:var(--lime)}
 header select{max-width:96px}@media(max-width:480px){.hb{gap:6px;flex-wrap:nowrap}.logo{height:26px}header select{max-width:74px}#outB{font-size:0!important;width:38px;padding:0!important;justify-content:center}#custL{font-size:0!important;width:38px;padding:0!important;justify-content:center}#custL::before{content:'🌐';font-size:17px}#outB::before{content:'⏻';font-size:17px}header select,header button,header .btn{padding:0 10px;font-size:13px}.brand small{display:none}}
@@ -601,7 +602,9 @@ const cur=()=>{const h=location.hash.slice(1),v=VIEWS[mode]||[];return v.include
 function setMode(m){mode=m;$('#modeL').textContent=(m==='staff'?t('r_'+(myRole()==='wait'?'':myRole())).replace(/\s*\(.*\)/,''):t('custM'));const b=$('#modeB');b.hidden=true;$('#office').hidden=role!=='staff'||!['owner','account'].includes(myRole());b.textContent=t(m==='staff'?'toCust':'toStaff');
  $('#nav').innerHTML=VIEWS[m].map(v=>`<a href="#${v}" data-v="${v}"><svg viewBox="0 0 24 24">${ICON[v]}</svg>${esc(t(LAB[v]))}</a>`).join('');if(H0&&VIEWS[m].includes(H0)&&(m!=='cust'||role)){history.replaceState(null,'','#'+H0);H0=''}else if(!VIEWS[m].includes(location.hash.slice(1)))history.replaceState(null,'','#'+VIEWS[m][0]);route()}
 let H0=location.hash.slice(1);
-function route(){if(!mode)return;const v=cur();$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));render()}
+function route(){if(!mode)return;const v=cur();$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));navFit(1);render()}
+function navFit(go){const n=$('#nav');if(!n)return;if(go){const a=n.querySelector('a.on');if(a){const l=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2;n.scrollTo({left:Math.max(0,l)})}}n.classList.toggle('more',n.scrollLeft+n.clientWidth<n.scrollWidth-4);n.classList.toggle('less',n.scrollLeft>4)}
+addEventListener('resize',()=>navFit());document.addEventListener('scroll',e=>{if(e.target.id==='nav')navFit()},true);
 addEventListener('hashchange',route);
 function render(){if(!(dlg&&dlg.open))RCTX=null;if(!mode)return;const v=cur();$('#hello').textContent=myName?`${t('hi')} ${myName}`:'';
  const nr=newReqs().length,ra=$('#nav a[data-v=requests]');if(ra){ra.querySelector('em')?.remove();if(nr)ra.insertAdjacentHTML('beforeend',`<em>${nr}</em>`)}
