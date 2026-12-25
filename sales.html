@@ -140,7 +140,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy
  const{data:me}=await sb.rpc('sales_me');S.me=me||null;
  if(!S.me){const{data:t}=await sb.from('docs').select('id,data').eq('coll','team').eq('id',uid);
   if(t&&t[0]&&['owner','admin','driver','account','marketing'].includes(t[0].data.role)){location.replace('staff.html');return}
-  if(!t||!t.length){const u=(await sb.auth.getUser()).data.user;await sb.from('docs').insert({coll:'team',id:uid,data:{name:(u?.user_metadata?.name)||(u?.email||'').split('@')[0],role:'',seenAt:new Date().toISOString(),via:'sales'}})}
+  if(!t||!t.length){const u=(await sb.auth.getUser()).data.user;await sb.from('docs').insert({coll:'team',id:uid,data:{name:(u?.user_metadata?.name)||(u?.email||'').split('@')[0],role:'',want:'sales',seenAt:new Date().toISOString(),via:'sales'}})}
   route();return}
  const [bz,md]=await Promise.all([sb.rpc('car_busy'),rows('media').catch(()=>[])]);S.busy=bz.data||[];S.media=md;
  route();

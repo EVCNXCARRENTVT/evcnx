@@ -129,7 +129,7 @@
 #evLogin i{width:max-content;padding:10px 16px;border-radius:14px;background:#000;display:grid;place-items:center}</style>
 <form><i><img src="logo-wide.png" alt="EVCNX Vientiane" height="40"></i>
 <h1>EVCNX ${T('ทีมงาน', 'Team')}</h1><p id="evLT">${T('เข้าสู่ระบบด้วยอีเมลและรหัสของคุณ', 'Sign in with your email and password')}</p>
-<div id="evNameW" hidden><label for="evName">${T('ชื่อเล่น / ชื่อที่ทีมเห็น', 'Your name')}</label><input id="evName" autocomplete="name"></div>
+<div id="evNameW" hidden><label for="evName">${T('ชื่อเล่น / ชื่อที่ทีมเห็น', 'Your name')}</label><input id="evName" autocomplete="name"><label for="evRole">${T('ตำแหน่งงานของคุณ', 'Your job')}</label><select id="evRole" style="width:100%;min-height:48px;font:inherit;padding:10px 14px;border-radius:14px;border:1.5px solid #e2e6ef;background:#f3f5fa;color:#0e1220"><option value="">${T('— เลือกตำแหน่ง —', '— choose —')}</option><option value="admin">${T('แอดมิน', 'Admin')}</option><option value="sales">${T('ทีมขาย (ฟรีแลนซ์)', 'Sales (freelance)')}</option><option value="driver">${T('คนขับ / ส่ง-รับรถ', 'Driver')}</option><option value="account">${T('บัญชี', 'Accounts')}</option><option value="marketing">${T('การตลาด', 'Marketing')}</option></select><p style="margin:6px 0 0;font-size:13px">${T('เจ้าของร้านต้องกดอนุมัติก่อน จึงจะเข้าใช้งานตามตำแหน่งได้', 'The owner approves your job before you can use it')}</p></div>
 <label for="evEmail">${T('อีเมล', 'Email')}</label><input id="evEmail" type="email" autocomplete="email" required>
 <label for="evPass">${T('รหัสผ่าน (อย่างน้อย 6 ตัว)', 'Password (6+ characters)')}</label><div class="pw"><input id="evPass" type="password" autocomplete="current-password" minlength="6" required><button type="button" id="evEye">${T('ดูรหัส', 'Show')}</button></div>
 <button type="submit" id="evGo">${T('เข้าสู่ระบบ', 'Sign in')}</button><button type="button" class="alt" id="evSw">${T('ยังไม่มีบัญชี? สร้างรหัสของฉัน', 'No account? Create mine')}</button>
@@ -137,13 +137,14 @@
       document.body.appendChild(w);
       let up = false; const $ = i => w.querySelector('#' + i), msg = (m, ok) => { $('evMsg').textContent = ok ? m : thai(m); $('evMsg').style.color = ok ? '#0b7a43' : '#c4202a' };
       $('evEye').onclick = () => { const p = $('evPass'), h = p.type === 'password'; p.type = h ? 'text' : 'password'; $('evEye').textContent = h ? T('ซ่อน', 'Hide') : T('ดูรหัส', 'Show') };
-      $('evSw').onclick = () => { up = !up; $('evNameW').hidden = !up; $('evGo').textContent = up ? T('สร้างบัญชี', 'Create account') : T('เข้าสู่ระบบ', 'Sign in'); $('evSw').textContent = up ? T('มีบัญชีแล้ว? เข้าสู่ระบบ', 'Have an account? Sign in') : T('ยังไม่มีบัญชี? สร้างรหัสของฉัน', 'No account? Create mine'); $('evPass').autocomplete = up ? 'new-password' : 'current-password'; msg('') };
+      $('evSw').onclick = () => { up = !up; $('evNameW').hidden = !up; if (/sales\.html/.test(location.pathname) && !$('evRole').value) $('evRole').value = 'sales'; $('evGo').textContent = up ? T('สร้างบัญชี', 'Create account') : T('เข้าสู่ระบบ', 'Sign in'); $('evSw').textContent = up ? T('มีบัญชีแล้ว? เข้าสู่ระบบ', 'Have an account? Sign in') : T('ยังไม่มีบัญชี? สร้างรหัสของฉัน', 'No account? Create mine'); $('evPass').autocomplete = up ? 'new-password' : 'current-password'; msg('') };
       $('evFg').onclick = async () => { const e = $('evEmail').value.trim(); if (!e) return msg(T('ใส่อีเมลก่อน', 'Enter your email first'));
         const { error } = await sb.auth.resetPasswordForEmail(e, { redirectTo: location.href.split('#')[0] }); msg(error ? error.message : T('ส่งลิงก์ตั้งรหัสใหม่ไปที่อีเมลแล้ว', 'Reset link sent to your email'), !error) };
       w.querySelector('form').onsubmit = async e => {
         e.preventDefault(); $('evGo').disabled = true; msg('');
         const email = $('evEmail').value.trim(), password = $('evPass').value;
-        const r = up ? await sb.auth.signUp({ email, password, options: { data: { name: $('evName').value.trim() } } }) : await sb.auth.signInWithPassword({ email, password });
+        if (up && !$('evRole').value) { $('evGo').disabled = false; return msg(T('เลือกตำแหน่งงานก่อน', 'Choose your job first')) }
+        const r = up ? await sb.auth.signUp({ email, password, options: { data: { name: $('evName').value.trim(), wantRole: $('evRole').value } } }) : await sb.auth.signInWithPassword({ email, password });
         $('evGo').disabled = false;
         if (r.error) return msg(r.error.message);
         if (!r.data.session) return msg(T('สร้างบัญชีแล้ว เปิดอีเมลเพื่อยืนยัน แล้วกลับมาเข้าสู่ระบบ', 'Account created. Confirm from your email, then sign in'), 1);
@@ -167,6 +168,7 @@
       if (SITE === 'staff') return session ? session.user.id : null;
       return session ? session.user.id : (LS.get('ev-anon') || (LS.set('ev-anon', rid()), LS.get('ev-anon')))
     },
+    want() { return (session && session.user && session.user.user_metadata && session.user.user_metadata.wantRole) || '' },
     async profiles(ids) {
       const out = {}; if (!session) { return out }
       const { data } = await sb.from('docs').select('id,data').eq('coll', 'team').in('id', ids);
