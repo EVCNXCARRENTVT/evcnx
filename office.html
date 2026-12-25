@@ -94,7 +94,7 @@ pre,.scroll{overflow-x:auto}
   <a href="staff.html" style="color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:8px;height:40px;display:inline-flex;align-items:center;padding:0 12px;text-decoration:none;font-size:15px;font-weight:600">📱 แอป / App</a><span id="me" style="font-size:14px;opacity:.9"></span><select id="lang" aria-label="Language"><option value="th">ไทย</option><option value="lo">ລາວ</option><option value="en">English</option></select>
  </div>
  <nav class="tabs" id="tabs">
-  <a href="#dashboard" data-i="dash">ภาพรวม</a><a href="#cars" data-i="cars">รถ</a><a href="#bookings" data-i="book">การจอง</a><a href="#deposits" data-i="deps">เงินประกัน</a><a href="#customers" data-i="cust">ลูกค้า</a><a href="#reports" data-i="rep">รายงาน</a><a href="#sales" data-i="salesT">ทีมขาย</a><a href="#rates" data-i="rates">อัตราแลกเปลี่ยน</a>
+  <a href="#dashboard" data-i="dash">ภาพรวม</a><a href="#cars" data-i="cars">รถ</a><a href="#bookings" data-i="book">การจอง</a><a href="#deposits" data-i="deps">เงินประกัน</a><a href="#cash" data-i="cashV">เงินคนส่งรถ</a><a href="#customers" data-i="cust">ลูกค้า</a><a href="#reports" data-i="rep">รายงาน</a><a href="#sales" data-i="salesT">ทีมขาย</a><a href="#rates" data-i="rates">อัตราแลกเปลี่ยน</a>
  </nav>
 </header>
 <div id="note" class="note" hidden></div>
@@ -138,6 +138,12 @@ pre,.scroll{overflow-x:auto}
   <div class="kpis" id="slK"></div>
   <div class="scroll"><table class="stack" id="slT"></table></div>
   <div class="grid2"><div class="panel"><h2 data-i="bonusH">ประวัติโบนัส</h2><ul class="list" id="slB"></ul></div><div class="panel"><h2 data-i="payH">ประวัติการโอนค่าคอม</h2><ul class="list" id="slPay"></ul></div></div>
+ </section>
+ <section class="view" id="v-cash">
+  <h1 data-i="cashV">เงินคนส่งรถ</h1><p class="sub" data-i="cashSub">เงินที่ทีมส่งรถเก็บจากลูกค้า และค่าใช้จ่ายระหว่างงาน ใช้ตรวจยอดก่อนรับเงินสดเข้าร้าน</p>
+  <div class="tool"><label class="nw"><span data-i="caFrom">จาก</span> <input type="date" id="caA"></label><label class="nw"><span data-i="caTo">ถึง</span> <input type="date" id="caZ"></label><button id="copyCa" data-i="copyRep">คัดลอกสรุป</button></div>
+  <div class="kpis" id="caK"></div>
+  <div class="scroll"><table class="stack" id="caT"></table></div>
  </section>
  <section class="view" id="v-deposits">
   <h1 data-i="deps">เงินประกัน</h1><p class="sub" data-i="depSub">ติดตามเงินประกันที่ต้องคืนลูกค้าหลังคืนรถ</p>
@@ -183,7 +189,7 @@ rateNote:['ระบบเก็บเงินเป็นกีบ (LAK) แ�
 copy:['คัดลอกสรุป','ສຳເນົາສະຫຼຸບ','Copy summary'],copied:['คัดลอกแล้ว ส่งต่อทาง WhatsApp ได้','ສຳເນົາແລ້ວ','Copied'],newCar:['เพิ่มรถ','ເພີ່ມລົດ','Add car'],newCust:['เพิ่มลูกค้า','ເພີ່ມລູກຄ້າ','Add customer'],bookT:['การจอง','ການຈອງ','Booking'],
 rangeLeft:['กม.','ກມ','km'],ofFleet:['คัน','ຄັນ','cars'],rentals:['ครั้ง','ຄັ້ງ','rentals'],history:['เคยเช่า','ເຄີຍເຊົ່າ','Rentals'],actions:['จัดการ','ຈັດການ','Actions'],
 foot:['ทีมงานเข้าสู่ระบบด้วยอีเมลและรหัสของตัวเอง เจ้าของกำหนดหน้าที่ในแอปทีมงาน และทุกการบันทึกจะเก็บชื่อคนทำไว้','ທີມງານເຂົ້າລະບົບດ້ວຍອີເມວ ແລະ ລະຫັດຂອງຕົນເອງ ທຸກການບັນທຶກຈະເກັບຊື່ຄົນເຮັດໄວ້','Each team member signs in with their own email and password; the owner sets roles in the team app, and every change records who made it.'],
-deps:['เงินประกัน','ເງິນປະກັນ','Deposits'],depSub:['ติดตามเงินประกันที่ต้องคืนลูกค้าหลังคืนรถ','ຕິດຕາມເງິນປະກັນທີ່ຕ້ອງຄືນລູກຄ້າຫຼັງສົ່ງຄືນລົດ','Track deposits owed back to customers after return'],
+caDate:['วันที่','ວັນທີ','Date'],caFrom:['จาก','ຈາກ','From'],caTo:['ถึง','ເຖິງ','To'],cashV:['เงินคนส่งรถ','ເງິນຄົນສົ່ງລົດ','Driver cash'],cashSub:['เงินที่ทีมส่งรถเก็บจากลูกค้า และค่าใช้จ่ายระหว่างงาน ใช้ตรวจยอดก่อนรับเงินสดเข้าร้าน','ເງິນທີ່ທີມສົ່ງລົດເກັບ ແລະ ຄ່າໃຊ້ຈ່າຍລະຫວ່າງວຽກ','Money drivers collected and job expenses, to check before cash is handed in'],caPerson:['คน','ຄົນ','Person'],caCashIn:['รับเงินสด','ຮັບເງິນສົດ','Cash in'],caXfer:['รับโอน','ຮັບໂອນ','Transfer'],caExp:['ค่าใช้จ่าย','ຄ່າໃຊ້ຈ່າຍ','Expenses'],caNet:['เงินสดที่ต้องส่งร้าน','ເງິນສົດທີ່ຕ້ອງສົ່ງ','Cash to hand in'],caRent:['ค่าเช่า','ຄ່າເຊົ່າ','Rent'],caDep:['เงินประกัน','ເງິນປະກັນ','Deposit'],caNone:['ไม่มีรายการในช่วงนี้','ບໍ່ມີລາຍການ','Nothing in this period'],deps:['เงินประกัน','ເງິນປະກັນ','Deposits'],depSub:['ติดตามเงินประกันที่ต้องคืนลูกค้าหลังคืนรถ','ຕິດຕາມເງິນປະກັນທີ່ຕ້ອງຄືນລູກຄ້າຫຼັງສົ່ງຄືນລົດ','Track deposits owed back to customers after return'],
 dep_toRefund:['รอคืนประกัน','ລໍຖ້າຄືນປະກັນ','Refund due'],dep_refunded:['คืนประกันแล้ว','ຄືນປະກັນແລ້ວ','Refunded'],
 depHeld:['ถือประกันอยู่ (รถยังไม่คืน)','ຖືປະກັນຢູ່ (ລົດຍັງບໍ່ຄືນ)','Held (car still out)'],depDue:['ต้องคืนลูกค้า','ຕ້ອງຄືນລູກຄ້າ','Owed to customers'],depRefM:['คืนแล้วเดือนนี้','ຄືນແລ້ວເດືອນນີ້','Refunded this month'],depDedM:['หักไว้เดือนนี้','ຫັກໄວ້ເດືອນນີ້','Deducted this month'],
 depDeduct:['หักจากประกัน','ຫັກຈາກປະກັນ','Deduct from deposit'],depReason:['เหตุผลที่หัก','ເຫດຜົນທີ່ຫັກ','Reason for deduction'],depNow:['คืนเงินประกันให้ลูกค้าแล้วตอนนี้','ຄືນເງິນປະກັນໃຫ້ລູກຄ້າແລ້ວຕອນນີ້','Deposit refunded to customer now'],refundMethod:['คืนผ่าน','ຄືນຜ່ານ','Refund via'],doRefund:['คืนประกัน','ຄືນປະກັນ','Refund deposit'],refundAmt:['ยอดที่คืน','ຍອດທີ່ຄືນ','Amount refunded'],deducted:['หัก','ຫັກ','Deducted'],refunded:['คืน','ຄືນ','Refunded'],returnedOn:['วันคืนรถ','ວັນສົ່ງຄືນ','Returned'],
@@ -236,13 +242,13 @@ function applyLang(){document.documentElement.lang=['th','lo','en'][LI];$('#lang
 $('#lang').addEventListener('change',e=>{LI=['th','lo','en'].indexOf(e.target.value);try{localStorage.setItem('evcnx-lang',e.target.value)}catch(_){}const a=$('#carF').value,b=$('#bkF').value,c=$('#dpF').value;applyLang();$('#carF').value=a;$('#bkF').value=b;$('#dpF').value=c;render()});
 
 /* routing */
-const VIEWS=['dashboard','cars','bookings','deposits','customers','reports','sales','rates'];
+const VIEWS=['dashboard','cars','bookings','deposits','cash','customers','reports','sales','rates'];
 const cur=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'dashboard'};
 function route(){const v=cur();$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));render()}
 addEventListener('hashchange',route);
 
 /* render */
-function render(){const v=cur();if(me)$('#me').textContent=names[me]||'';({dashboard:rDash,cars:rCars,bookings:rBooks,deposits:rDeps,customers:rCust,reports:rRep,sales:rSales,rates:rRates})[v]()}
+function render(){const v=cur();if(me)$('#me').textContent=names[me]||'';({dashboard:rDash,cars:rCars,bookings:rBooks,deposits:rDeps,cash:rCash,customers:rCust,reports:rRep,sales:rSales,rates:rRates})[v]()}
 const openB=()=>S.bookings.filter(b=>b.status==='reserved'||b.status==='active');
 function rDash(){
  const n=new Date();$('#dDate').textContent=n.toLocaleDateString(['th-TH','lo-LA','en-GB'][LI],{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -286,6 +292,17 @@ function rCust(){
  $('#cuT').innerHTML=`<thead><tr><th>${esc(t('name'))}</th><th>${esc(t('phone'))}</th><th>${esc(t('idNo'))}</th><th>${esc(t('license'))}</th><th>${esc(t('licExp'))}</th><th class="n">${esc(t('history'))}</th><th>${esc(t('actions'))}</th></tr></thead><tbody>`+
  (L.length?L.map(c=>`<tr><td><b>${esc(c.name)}</b>${c.blacklist?` <span class="chip st-cancelled">${esc(t('blacklist'))}</span>`:''}<div class="mt">${esc(c.nation)}</div></td><td class="nw">${esc(c.phone)}</td><td>${esc(c.idNo)}</td><td>${esc(c.license)}</td><td class="nw ${c.licExp&&c.licExp<T0?'al-bad':''}">${fd(c.licExp)}</td><td class="n">${S.bookings.filter(b=>b.customerId===c.id&&b.status!=='cancelled').length}</td><td><div class="acts"><button class="s" data-act="cuEdit" data-id="${esc(c.id)}">${esc(t('edit'))}</button><button class="s d" data-act="cuDel" data-id="${esc(c.id)}">${esc(t('del'))}</button></div></td></tr>`).join(''):`<tr><td colspan="7" class="empty">${esc(t(got.customers?'nothing':'loading'))}</td></tr>`)+'</tbody>';
 }
+function caRows(){const a=$('#caA').value||todayS(),z=$('#caZ').value||a,in_=d=>{const x=String(d||'').slice(0,10);return x>=a&&x<=z},L=[];
+ S.bookings.forEach(b=>{(b.payments||[]).filter(p=>p.job&&in_(p.at)).forEach(p=>L.push({b,at:p.at,by:p.by,kind:'caRent',method:p.method,amt:num(p.amount),sign:1}));
+  if(b.depGotAmt&&in_(b.depGotAt))L.push({b,at:b.depGotAt,by:b.depGotBy,kind:'caDep',method:b.depMethod,amt:num(b.depGotAmt),sign:1});
+  (b.costs||[]).filter(c=>c.job&&in_(c.at)).forEach(c=>L.push({b,at:c.at,by:c.by,kind:'c_'+c.type,note:c.note,amt:num(c.amount),sign:-1}))});
+ return L.sort((x,y)=>String(y.at).localeCompare(String(x.at)))}
+function caSum(L){const P={};L.forEach(r=>{const o=P[r.by||'?']||(P[r.by||'?']={cash:0,xfer:0,exp:0});if(r.sign<0)o.exp+=r.amt;else if(r.method==='cash')o.cash+=r.amt;else o.xfer+=r.amt});return P}
+function rCash(){if(!$('#caA').value)$('#caA').value=todayS();if(!$('#caZ').value)$('#caZ').value=$('#caA').value;
+ const L=caRows(),P=caSum(L);
+ $('#caK').innerHTML=Object.keys(P).length?Object.entries(P).map(([u,o])=>`<div class="kpi"><small>${esc(nm(u))}</small><b>${kip(o.cash-o.exp)}</b><em>${esc(t('caNet'))} · ${esc(t('caCashIn'))} ${kip(o.cash)} · ${esc(t('caXfer'))} ${kip(o.xfer)} · ${esc(t('caExp'))} ${kip(o.exp)}</em></div>`).join(''):`<div class="kpi"><small>${esc(t('caNone'))}</small><b>—</b></div>`;
+ $('#caT').innerHTML=`<thead><tr><th>${esc(t('caDate'))}</th><th>${esc(t('caPerson'))}</th><th>${esc(t('car'))}</th><th>${esc(t('cust'))}</th><th>${esc(t('costType'))}</th><th>${esc(t('method'))}</th><th style="text-align:right">${esc(t('amount'))}</th></tr></thead><tbody>`+(L.length?L.map(r=>`<tr><td>${fdt(r.at)}</td><td>${esc(nm(r.by))}</td><td>${esc(car(r.b.carId)?.plate||'—')}</td><td>${esc(cus(r.b.customerId)?.name||'—')}</td><td>${esc(t(r.kind))}${r.note?' · '+esc(r.note):''}</td><td>${r.method?esc(t(r.method)):'—'}</td><td style="text-align:right;color:${r.sign<0?'var(--bad)':'inherit'}">${r.sign<0?'−':''}${baht(r.amt,r.b)}</td></tr>`).join(''):`<tr><td colspan="7" class="empty">${esc(t('caNone'))}</td></tr>`)+'</tbody>'}
+function copyCa(){const P=caSum(caRows()),a=$('#caA').value,z=$('#caZ').value;const tx=`${t('cashV')} ${a}${z!==a?' – '+z:''}\n`+Object.entries(P).map(([u,o])=>`${nm(u)}: ${t('caCashIn')} ${kip(o.cash)} · ${t('caXfer')} ${kip(o.xfer)} · ${t('caExp')} ${kip(o.exp)} · ${t('caNet')} ${kip(o.cash-o.exp)}`).join('\n');navigator.clipboard?.writeText(tx).then(()=>toast(t('copied')),()=>{})}
 function rDeps(){
  const q=$('#dpQ').value.trim().toLowerCase(),f=$('#dpF').value,mon=todayS().slice(0,7);
  const all=S.bookings.filter(b=>num(b.deposit)>0&&b.status!=='cancelled'&&depS(b)!=='pending');
@@ -454,7 +471,7 @@ $('#copyAll').onclick=()=>{const dt=s=>`${fd(String(s).slice(0,10))} ${String(s)
  const L=S.bookings.filter(b=>b.status!=='cancelled'&&!/^b0[1-5]$/.test(b.id)).sort((a,b)=>String(a.start).localeCompare(b.start)).map(b=>`- ${cus(b.customerId)?.name||'—'} | ${car(b.carId)?.model||''} ${car(b.carId)?.plate||''} | รับ ${dt(b.start)} คืน ${dt(b.end)} | ค่าเช่า ${baht(total(b),b)} จ่ายแล้ว ${baht(paid(b),b)} ค้าง ${baht(Math.max(0,total(b)-paid(b)),b)} | มัดจำ ${baht(b.deposit,b)} ${t('dep_'+depS(b))} | ${t(b.status)}`);
  copyText(L.join('\n')||'ไม่มีการจอง',t('copyOffice'))};
 $('#addCar').onclick=()=>editCar();$('#addCu').onclick=()=>editCu();$('#addBk').onclick=()=>editBk();
-['#carQ','#carF'].forEach(s=>$(s).addEventListener('input',rCars));['#bkQ','#bkF'].forEach(s=>$(s).addEventListener('input',rBooks));['#dpQ','#dpF'].forEach(s=>$(s).addEventListener('input',rDeps));$('#cuQ').addEventListener('input',rCust);
+['#carQ','#carF'].forEach(s=>$(s).addEventListener('input',rCars));['#bkQ','#bkF'].forEach(s=>$(s).addEventListener('input',rBooks));['#dpQ','#dpF'].forEach(s=>$(s).addEventListener('input',rDeps));['#caA','#caZ'].forEach(s=>$(s).addEventListener('input',rCash));$('#copyCa').addEventListener('click',copyCa);$('#cuQ').addEventListener('input',rCust);
 $('#mon').value=todayS().slice(0,7);$('#mon').addEventListener('input',rRep);
 $('#rateF').addEventListener('submit',async e=>{e.preventDefault();const v={thb:num($('#rTHB').value),usd:num($('#rUSD').value)};if(!v.thb||!v.usd)return;try{await W(()=>db.doc('config/rates').set(v),'rates',`1 THB = ${v.thb} LAK · 1 USD = ${v.usd} LAK`)}catch(_){}});
 
