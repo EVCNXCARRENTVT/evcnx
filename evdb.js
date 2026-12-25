@@ -97,9 +97,16 @@
 
   /* sign-in for staff pages */
   let session = null;
-  const T = (th, en) => (document.documentElement.lang === 'en' ? en : th);
+  /* one language choice for every page (localStorage evcnx-lang) */
+  const lang = () => { try { return localStorage.getItem('evcnx-lang') || 'th' } catch (e) { return 'th' } };
+  const LO = {"ทีมงาน": "ທີມງານ", "เข้าสู่ระบบด้วยอีเมลและรหัสของคุณ": "ເຂົ້າລະບົບດ້ວຍອີເມວ ແລະ ລະຫັດຂອງທ່ານ", "ชื่อเล่น / ชื่อที่ทีมเห็น": "ຊື່ຫຼິ້ນ / ຊື່ທີ່ທີມເຫັນ", "ตำแหน่งงานของคุณ": "ຕຳແໜ່ງວຽກຂອງທ່ານ", "— เลือกตำแหน่ง —": "— ເລືອກຕຳແໜ່ງ —", "แอดมิน": "ແອັດມິນ", "ทีมขาย (ฟรีแลนซ์)": "ທີມຂາຍ (ຟຣີແລນ)", "คนขับ / ส่ง-รับรถ": "ຄົນຂັບ / ສົ່ງ-ຮັບລົດ", "บัญชี": "ບັນຊີ", "การตลาด": "ການຕະຫຼາດ", "เจ้าของร้านต้องกดอนุมัติก่อน จึงจะเข้าใช้งานตามตำแหน่งได้": "ເຈົ້າຂອງຮ້ານຕ້ອງອະນຸມັດກ່ອນ ຈຶ່ງໃຊ້ງານຕາມຕຳແໜ່ງໄດ້", "อีเมล": "ອີເມວ", "รหัสผ่าน (อย่างน้อย 6 ตัว)": "ລະຫັດຜ່ານ (ຢ່າງໜ້ອຍ 6 ຕົວ)", "ดูรหัส": "ເບິ່ງລະຫັດ", "ซ่อน": "ເຊື່ອງ", "เข้าสู่ระบบ": "ເຂົ້າລະບົບ", "ยังไม่มีบัญชี? สร้างรหัสของฉัน": "ຍັງບໍ່ມີບັນຊີ? ສ້າງລະຫັດຂອງຂ້ອຍ", "ลืมรหัสผ่าน": "ລືມລະຫັດຜ່ານ", "สร้างบัญชี": "ສ້າງບັນຊີ", "มีบัญชีแล้ว? เข้าสู่ระบบ": "ມີບັນຊີແລ້ວ? ເຂົ້າລະບົບ", "ใส่อีเมลก่อน": "ໃສ່ອີເມວກ່ອນ", "ส่งลิงก์ตั้งรหัสใหม่ไปที่อีเมลแล้ว": "ສົ່ງລິ້ງຕັ້ງລະຫັດໃໝ່ໄປທີ່ອີເມວແລ້ວ", "เลือกตำแหน่งงานก่อน": "ເລືອກຕຳແໜ່ງວຽກກ່ອນ", "สร้างบัญชีแล้ว เปิดอีเมลเพื่อยืนยัน แล้วกลับมาเข้าสู่ระบบ": "ສ້າງບັນຊີແລ້ວ ເປີດອີເມວເພື່ອຢືນຢັນ ແລ້ວກັບມາເຂົ້າລະບົບ", "ตั้งรหัสผ่านใหม่ (อย่างน้อย 6 ตัว)": "ຕັ້ງລະຫັດຜ່ານໃໝ່ (ຢ່າງໜ້ອຍ 6 ຕົວ)", "ตั้งรหัสใหม่แล้ว": "ຕັ້ງລະຫັດໃໝ່ແລ້ວ"};
+  const T = (th, en) => (lang() === 'en' ? en : lang() === 'lo' ? (LO[th] || th) : th);
   function thai(m) {
-    m = String(m || ''); if (document.documentElement.lang === 'en') return m;
+    m = String(m || ''); if (lang() === 'en') return m;
+    if (lang() === 'lo') {
+      const r = [[/only request this after|rate limit/i, 'ລໍຖ້າຈັກໜ້ອຍ ແລ້ວລອງໃໝ່'], [/invalid login credentials/i, 'ອີເມວ ຫຼື ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ'], [/email not confirmed/i, 'ຍັງບໍ່ໄດ້ຢືນຢັນອີເມວ ເປີດອີເມວ ແລ້ວກົດລິ້ງຢືນຢັນກ່ອນ'], [/already registered|already been registered|already exists/i, 'ອີເມວນີ້ມີບັນຊີແລ້ວ'], [/password should be at least|weak password/i, 'ລະຫັດຜ່ານສັ້ນເກີນໄປ ໃຊ້ຢ່າງໜ້ອຍ 6 ຕົວ'], [/invalid format|invalid email|validate email/i, 'ຮູບແບບອີເມວບໍ່ຖືກຕ້ອງ'], [/signups not allowed|signup.*disabled/i, 'ຕອນນີ້ປິດການສະໝັກໃໝ່ ຕິດຕໍ່ເຈົ້າຂອງຮ້ານ'], [/fetch|network/i, 'ເຊື່ອມຕໍ່ອິນເຕີເນັດບໍ່ໄດ້ ລອງໃໝ່']].find(x => x[0].test(m));
+      return r ? r[1] : m;
+    }
     let x;
     if ((x = m.match(/only request this after (\d+) seconds?/i))) return `เพื่อความปลอดภัย รอ ${x[1]} วินาทีแล้วกดใหม่อีกครั้ง`;
     if (/rate limit/i.test(m)) return 'ส่งอีเมลบ่อยเกินไป ระบบให้ส่งได้ไม่กี่ครั้งต่อชั่วโมง รอสักพักแล้วลองใหม่';
@@ -124,10 +131,10 @@
 #evLogin input::placeholder{color:#8a91a3;-webkit-text-fill-color:#8a91a3}#evLogin input:focus{outline:3px solid #7ed957;border-color:#0b0d0c;background:#fff}
 #evLogin input:-webkit-autofill,#evLogin input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 40px #eef2ff inset;-webkit-text-fill-color:#0e1220}
 #evLogin .pw{position:relative}#evLogin .pw input{padding-right:64px}#evLogin .pw button{position:absolute;right:6px;top:6px;width:auto;min-height:36px;margin:0;padding:0 10px;background:#e4e9ff;color:#0b0d0c;font-size:13px;border-radius:10px}
-#evLogin button{width:100%;margin-top:16px;min-height:50px;border:0;border-radius:14px;background:#0b0d0c;color:#fff;font:600 16px inherit;cursor:pointer}
+#evLogin button{width:100%;justify-content:center;margin-top:16px;min-height:50px;border:0;border-radius:14px;background:#0b0d0c;color:#fff;font:600 16px inherit;cursor:pointer}
 #evLogin .alt{background:#f3f5fa;color:#0e1220;margin-top:10px}#evLogin .msg{min-height:22px;margin-top:10px;font-size:14px;color:#c4202a}
 #evLogin i{width:max-content;padding:10px 16px;border-radius:14px;background:#000;display:grid;place-items:center}</style>
-<form><i><img src="logo-wide.png" alt="EVCNX Vientiane" height="40"></i>
+<form><select id="evLang" aria-label="Language" style="float:right;font:inherit;font-size:14px;padding:6px 8px;border-radius:10px;border:1.5px solid #e2e6ef;background:#f3f5fa;color:#0e1220"><option value="th">ไทย</option><option value="lo">ລາວ</option><option value="en">English</option></select><i><img src="logo-wide.png" alt="EVCNX Vientiane" height="40"></i>
 <h1>EVCNX ${T('ทีมงาน', 'Team')}</h1><p id="evLT">${T('เข้าสู่ระบบด้วยอีเมลและรหัสของคุณ', 'Sign in with your email and password')}</p>
 <div id="evNameW" hidden><label for="evName">${T('ชื่อเล่น / ชื่อที่ทีมเห็น', 'Your name')}</label><input id="evName" autocomplete="name"><label for="evRole">${T('ตำแหน่งงานของคุณ', 'Your job')}</label><select id="evRole" style="width:100%;min-height:48px;font:inherit;padding:10px 14px;border-radius:14px;border:1.5px solid #e2e6ef;background:#f3f5fa;color:#0e1220"><option value="">${T('— เลือกตำแหน่ง —', '— choose —')}</option><option value="admin">${T('แอดมิน', 'Admin')}</option><option value="sales">${T('ทีมขาย (ฟรีแลนซ์)', 'Sales (freelance)')}</option><option value="driver">${T('คนขับ / ส่ง-รับรถ', 'Driver')}</option><option value="account">${T('บัญชี', 'Accounts')}</option><option value="marketing">${T('การตลาด', 'Marketing')}</option></select><p style="margin:6px 0 0;font-size:13px">${T('เจ้าของร้านต้องกดอนุมัติก่อน จึงจะเข้าใช้งานตามตำแหน่งได้', 'The owner approves your job before you can use it')}</p></div>
 <label for="evEmail">${T('อีเมล', 'Email')}</label><input id="evEmail" type="email" autocomplete="email" required>
@@ -136,6 +143,7 @@
 <button type="button" class="alt" id="evFg">${T('ลืมรหัสผ่าน', 'Forgot password')}</button><div class="msg" id="evMsg" role="status"></div></form>`;
       document.body.appendChild(w);
       let up = false; const $ = i => w.querySelector('#' + i), msg = (m, ok) => { $('evMsg').textContent = ok ? m : thai(m); $('evMsg').style.color = ok ? '#0b7a43' : '#c4202a' };
+      $('evLang').value = lang(); $('evLang').onchange = () => { try { localStorage.setItem('evcnx-lang', $('evLang').value) } catch (e) {} location.reload() };
       $('evEye').onclick = () => { const p = $('evPass'), h = p.type === 'password'; p.type = h ? 'text' : 'password'; $('evEye').textContent = h ? T('ซ่อน', 'Hide') : T('ดูรหัส', 'Show') };
       $('evSw').onclick = () => { up = !up; $('evNameW').hidden = !up; if (/sales\.html/.test(location.pathname) && !$('evRole').value) $('evRole').value = 'sales'; $('evGo').textContent = up ? T('สร้างบัญชี', 'Create account') : T('เข้าสู่ระบบ', 'Sign in'); $('evSw').textContent = up ? T('มีบัญชีแล้ว? เข้าสู่ระบบ', 'Have an account? Sign in') : T('ยังไม่มีบัญชี? สร้างรหัสของฉัน', 'No account? Create mine'); $('evPass').autocomplete = up ? 'new-password' : 'current-password'; msg('') };
       $('evFg').onclick = async () => { const e = $('evEmail').value.trim(); if (!e) return msg(T('ใส่อีเมลก่อน', 'Enter your email first'));
