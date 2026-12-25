@@ -292,6 +292,7 @@ function rDeps(){
 }
 function repData(){const m=$('#mon').value||todayS().slice(0,7);const[y,mo]=m.split('-').map(Number);const ms=new Date(y,mo-1,1),me_=new Date(y,mo,1),dim=(me_-ms)/864e5;
  const pays=[],cs=[];S.bookings.forEach(b=>{(b.payments||[]).forEach(p=>{if(String(p.at||'').slice(0,7)===m)pays.push({...p,b})});(b.costs||[]).forEach(c=>{if(String(c.at||'').slice(0,7)===m)cs.push({...c,b})})});
+ (S.payouts||[]).forEach(p=>{if(p.status==='paid'&&String(p.paidAt||'').slice(0,7)===m)cs.push({type:'commission',amount:Math.round(num(p.thb)*(num(S.rates.thb)||685)),at:p.paidAt,by:p.paidBy,note:'payout',b:{}})});
  const coll=pays.reduce((s,p)=>s+num(p.amount),0),exp=cs.reduce((s,c)=>s+num(c.amount),0);
  const started=S.bookings.filter(b=>b.status!=='cancelled'&&String(b.start).slice(0,7)===m);
  const avg=started.length?started.reduce((s,b)=>s+days(b),0)/started.length:0;
@@ -431,6 +432,7 @@ const done=()=>{if(got.cars&&got.customers&&got.bookings){clearTimeout(timer);no
  try{user=await claude.use('user');me=user?await user.id():null;if(me)loadNames([me])}catch(e){user=null}
  db.collection('logs').orderBy('at','desc').limit(500).onSnapshot(s=>{S.logs=s.docs.map(d=>({...d.data(),id:d.id}));loadNames(S.logs.map(l=>l.by).concat(S.bookings.flatMap(b=>(b.costs||[]).map(c=>c.by).concat([b.depRefundBy]))));render()},()=>{});
  for(const k of ['cars','customers','bookings'])db.collection(k).onSnapshot(s=>{S[k]=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache){got[k]=1;done()}render()},er=>{clearTimeout(timer);if(er&&['permission_denied','invalid_argument','unauthenticated'].includes(er.code)){location.replace('staff.html');return}note(t('offline')+' ('+(er&&er.code)+')')});
+ db.collection('payouts').onSnapshot(s=>{S.payouts=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{});
  db.doc('config/rates').onSnapshot(s=>{if(s.exists)S.rates={...S.rates,...s.data()};render()},()=>{});
 })();
 }

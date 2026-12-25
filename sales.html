@@ -31,6 +31,20 @@ label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
 nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:520px;margin:auto;background:rgba(20,26,24,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:24px;display:flex;padding:6px;z-index:6;border:1px solid var(--line)}
 nav a{flex:1;text-align:center;text-decoration:none;color:var(--mute);font-size:13px;font-weight:600;padding:9px 4px;border-radius:18px}nav a.on{background:#000;color:var(--lime)}
 .steps{display:flex;gap:4px;margin:8px 0 4px}.steps i{flex:1;height:6px;border-radius:4px;background:#26302b}.steps i.on{background:var(--lime)}.stl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.calw{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.cal{border-collapse:separate;border-spacing:0;font-size:12px;min-width:100%}
+.cal th,.cal td{padding:0;text-align:center;border-bottom:1px solid var(--line)}
+.cal thead th{position:sticky;top:0;background:#0f1311;padding:6px 2px;font-weight:600;color:var(--mute);min-width:38px;line-height:1.2}
+.cal thead th.td{color:var(--lime)}.cal thead th.we{color:#ffb3b3}
+.cal th.car,.cal td.car{position:sticky;left:0;z-index:1;background:#101513;text-align:left;padding:6px 8px;min-width:118px;max-width:130px;border-right:1px solid var(--line)}
+.cal td.car b{display:block;font-size:13px;line-height:1.2}.cal td.car small{color:var(--mute)}
+.cal td.d{height:46px;cursor:pointer}.cal td.d i{display:block;margin:4px 2px;height:36px;border-radius:7px}
+.d i.f,.lg i.f{background:#1f5a2a}.d i.p,.lg i.p{background:repeating-linear-gradient(135deg,#1f5a2a 0 6px,#7a2a2a 6px 12px)}.d i.b,.lg i.b{background:#7a2a2a}.d i.m{background:#333}
+.lg{font-size:12px;color:var(--mute);display:flex;gap:6px;align-items:center}.lg i{display:inline-block;width:14px;height:14px;border-radius:4px}
+.post{padding:0;overflow:hidden}.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:4px;padding:4px;background:#000}.gal>div{position:relative;aspect-ratio:1}.gal img,.gal video{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block;background:#111}
+.gal a.dl{position:absolute;right:4px;bottom:4px;background:rgba(0,0,0,.75);color:#fff;border-radius:8px;padding:3px 7px;font-size:12px;text-decoration:none}
+.post .pb{padding:12px}
+.ln{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.ln:last-child{border:0}.ln .pl{color:var(--lime);font-weight:700;white-space:nowrap}.ln .mi{color:#ffb3b3;font-weight:700;white-space:nowrap}
 .view{display:none}.view.on{display:block}
 .empty{color:var(--mute);text-align:center;padding:24px 0}
 .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#000;color:#fff;border:1px solid var(--line);padding:10px 16px;border-radius:12px;opacity:0;transition:.2s;z-index:9;pointer-events:none}.toast.on{opacity:1}
@@ -42,18 +56,19 @@ code{font-size:13px;word-break:break-all;color:var(--lime)}
 <header><div class="hb"><div class="brand"><img class="logo" src="logo-wide.png" alt="EVCNX Vientiane"><small>ทีมขาย</small></div><button id="outB" type="button" onclick="EV_SIGNOUT()">ออกจากระบบ</button></div></header>
 <main>
 <section class="view" id="v-wait"><h1>รอเจ้าของร้านเปิดสิทธิ์</h1><p class="sub">ลงทะเบียนเรียบร้อยแล้ว แจ้งเจ้าของร้านให้ตั้งคุณเป็น "ทีมขาย" แล้วเปิดหน้านี้ใหม่</p><button class="lime" onclick="location.reload()">โหลดใหม่</button></section>
-<section class="view" id="v-cars"><h1>รถว่าง</h1><p class="sub">เลือกวันที่ลูกค้าต้องการ แล้วดูว่าคันไหนว่าง ราคาเท่าไร ค่าคอมของคุณเท่าไร</p>
- <div class="row" style="margin-bottom:14px;align-items:end"><div><label for="aS">รับรถ</label><input id="aS" type="datetime-local"></div><div><label for="aE">คืนรถ</label><input id="aE" type="datetime-local"></div></div>
- <div id="carList" class="grid"></div></section>
-<section class="view" id="v-media"><h1>คลังรูป/คลิป</h1><p class="sub">ดาวน์โหลดรูป คัดลอกข้อความ แล้วนำไปโพสต์ได้เลย ข้อความมีลิงก์จองของคุณอยู่แล้ว ลูกค้าที่จองผ่านลิงก์นี้จะนับเป็นลูกค้าของคุณ</p>
+<section class="view" id="v-cars"><h1>ปฏิทินรถว่าง</h1><p class="sub">ช่องสีเขียวคือว่าง สีแดงคือติดจอง แตะช่องเพื่อดูเวลา</p>
+ <div class="row" style="margin-bottom:10px"><button data-wk="-7">◀ ก่อนหน้า</button><button data-wk="0">วันนี้</button><button data-wk="7">ถัดไป ▶</button><span class="grow"></span><span class="lg"><i class="f"></i>ว่าง <i class="p"></i>ว่างบางช่วง <i class="b"></i>ติดจอง</span></div>
+ <div class="calw"><table class="cal" id="cal"></table></div><div class="mt" id="calTip" style="min-height:1.5em;margin:8px 2px"></div>
+ <h2>ราคาและค่าคอม</h2><div id="carList" class="grid"></div></section>
+<section class="view" id="v-media"><h1>คอนเทนต์ของร้าน</h1><p class="sub">โพสต์ที่ร้านลงเพจ กดคัดลอกข้อความ แล้วโหลดรูปหรือคลิปไปโพสต์ต่อได้เลย ข้อความจะมีลิงก์จองของคุณต่อท้ายให้ ลูกค้าที่จองผ่านลิงก์นี้จะนับเป็นลูกค้าของคุณ</p>
  <div id="mdList" class="grid"></div></section>
 <section class="view" id="v-me"><h1>ค่าคอมของฉัน</h1><p class="sub">ค่าคอมจะนับเมื่อลูกค้ารับรถแล้ว คิดต่อวันเช่าตามรถแต่ละคัน</p>
  <h2 style="margin-top:6px">ลิงก์จองของฉัน</h2><div class="card"><div class="row"><code class="grow" id="myLink"></code><button class="lime" data-copy="link">คัดลอก</button></div><div class="mt" style="margin-top:6px">ส่งลิงก์นี้ให้ลูกค้า ถ้าลูกค้าส่งคำขอจองผ่านลิงก์นี้ภายใน 30 วัน ระบบจะนับเป็นลูกค้าของคุณ</div></div>
- <h2>ยอดค่าคอม</h2><div class="card" id="balBox"></div><div id="poList"></div>
+ <h2>ยอดค่าคอม</h2><div class="kp" id="kpAll" style="margin-bottom:10px"></div><div class="card" id="balBox"></div><div id="poList"></div>
  <div class="row" style="margin:16px 0 10px;align-items:end"><div><label for="mM">เดือน</label><input id="mM" type="month"></div></div>
- <div class="kp" id="kp"></div><h2>ลูกค้าของฉัน</h2><div id="myList"></div></section>
+ <div class="kp" id="kp"></div><h2>ค่าคอมรายวัน</h2><div class="card" id="dayList"></div><h2>ลูกค้าของฉัน</h2><div id="myList"></div><h2>ประวัติค่าคอมทั้งหมด</h2><div class="card" id="ledger"></div></section>
 </main>
-<nav id="nav"><a href="#cars" data-v="cars">🚗 รถว่าง</a><a href="#media" data-v="media">🖼 รูป/คลิป</a><a href="#me" data-v="me">💰 ค่าคอม</a></nav>
+<nav id="nav"><a href="#cars" data-v="cars">🚗 รถว่าง</a><a href="#media" data-v="media">🖼 คอนเทนต์</a><a href="#me" data-v="me">💰 ค่าคอม</a></nav>
 <div class="toast" id="toast"></div>
 <script>
 const $=q=>document.querySelector(q),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),num=x=>Number(x)||0;
@@ -72,18 +87,27 @@ function route(){if(!S.me){show('wait');return}const v=['cars','media','me'].inc
 addEventListener('hashchange',route);
 const commDay=id=>num(S.me?.comm?.[id]);
 const caption=c=>{const sh=S.shop||{};return [`🚗 ${c.model} ให้เช่า${sh.tag?' · '+sh.tag:''}`,`💰 ในเมือง ${baht(c.dayRate)}/วัน${num(c.dayRateOut)?` · ต่างจังหวัด ${baht(c.dayRateOut)}/วัน`:''}`,num(c.rangeKm)?`🔋 วิ่งได้ ${num(c.rangeKm)} กม. ต่อการชาร์จ`:'',`👥 ${num(c.seats)||5} ที่นั่ง`,sh.about?`✅ ${sh.about}`:'',`📲 จองออนไลน์: ${link()}`,sh.phone?`☎️ ${sh.phone}`:''].filter(Boolean).join('\n')};
-function rCars(){if(!$('#aS').value){const n=new Date();n.setMinutes(0,0,0);n.setHours(n.getHours()+1);$('#aS').value=loc(n);$('#aE').value=loc(new Date(+n+864e5))}
- const a=new Date($('#aS').value),z=new Date($('#aE').value);if(!(z>a)){$('#carList').innerHTML='<p class="empty">วันคืนรถต้องหลังวันรับรถ</p>';return}
- const L=S.cars.filter(c=>c.status!=='soon').map(c=>{const hit=S.busy.filter(b=>b.carId===c.id&&a<new Date(b.end)&&z>new Date(b.start));return{c,hit,free:!hit.length&&c.status!=='maintenance'}}).sort((x,y)=>y.free-x.free);
- $('#carList').innerHTML=L.length?L.map(({c,hit,free})=>`<div class="card"><div class="pic" style="${pic(c)?`background-image:url('${esc(pic(c))}')`:''}">${pic(c)?'':'🚗'}</div><div class="row"><b class="grow">${esc(c.model)} <span class="mt">${esc(c.plate||'')}</span></b><span class="chip ${free?'ok':'no'}">${free?'ว่าง':'ไม่ว่าง'}</span></div>
-  ${hit.length?`<div class="mt">ติดจอง: ${hit.map(b=>esc(fdt(b.start)+' – '+fdt(b.end))).join(', ')}</div>`:c.status==='maintenance'?'<div class="mt">อยู่ระหว่างซ่อมบำรุง</div>':''}
+let wk0=0;const DOW=['อา','จ','อ','พ','พฤ','ศ','ส'];
+const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+function dayInfo(c,d0){const d1=new Date(+d0+864e5);if(c.status==='maintenance')return{k:'m',t:'ซ่อมบำรุง'};
+ const H=S.busy.filter(b=>b.carId===c.id&&new Date(b.start)<d1&&new Date(b.end)>d0);if(!H.length)return{k:'f',t:'ว่างทั้งวัน'};
+ const full=H.some(b=>new Date(b.start)<=d0&&new Date(b.end)>=d1);
+ return{k:full?'b':'p',t:full?'ติดจองทั้งวัน':'ติดจอง '+H.map(b=>{const a=new Date(b.start),z=new Date(b.end);return (a>d0?hm(a):'00:00')+'–'+(z<d1?hm(z):'24:00')}).join(', ')}}
+function rCars(){const t0=new Date();t0.setHours(0,0,0,0);const st=new Date(+t0+wk0*864e5),N=14,D=[...Array(N)].map((_,i)=>new Date(st.getFullYear(),st.getMonth(),st.getDate()+i));
+ const C=S.cars.filter(c=>c.status!=='soon');
+ $('#cal').innerHTML=`<thead><tr><th class="car">รถ</th>${D.map(d=>`<th class="${+d===+t0?'td':''} ${d.getDay()%6===0?'we':''}">${DOW[d.getDay()]}<br>${d.getDate()}/${d.getMonth()+1}</th>`).join('')}</tr></thead><tbody>${C.map(c=>`<tr><td class="car"><b>${esc(c.model)}</b><small>${esc(c.plate||'')}</small></td>${D.map(d=>{const x=dayInfo(c,d);return `<td class="d" data-tip="${esc(c.model+' '+(c.plate||'')+' · '+DOW[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)+' · '+x.t)}"><i class="${x.k}"></i></td>`}).join('')}</tr>`).join('')}</tbody>`;
+ $('#calTip').textContent='';
+ $('#carList').innerHTML=C.length?C.map(c=>`<div class="card"><div class="pic" style="${pic(c)?`background-image:url('${esc(pic(c))}')`:''}">${pic(c)?'':'🚗'}</div><b>${esc(c.model)} <span class="mt">${esc(c.plate||'')}</span></b>
   <div class="row" style="margin-top:8px"><span class="grow"><span class="price">${baht(c.dayRate)}</span><span class="mt">/วัน ในเมือง</span>${num(c.dayRateOut)?`<br><span class="mt">ต่างจังหวัด ${baht(c.dayRateOut)}/วัน</span>`:''}</span><span style="text-align:right"><span class="mt">ค่าคอมคุณ</span><br><b>${commDay(c.id)?baht(commDay(c.id))+'/วัน':'—'}</b></span></div>
   <div class="row" style="margin-top:10px"><button data-copy="car" data-id="${esc(c.id)}">คัดลอกข้อความโพสต์</button>${pic(c)?`<a class="btn" href="${esc(pic(c))}" download="${esc(c.model)}.jpg">ดาวน์โหลดรูป</a>`:''}</div></div>`).join(''):'<p class="empty">ยังไม่มีรถ</p>'}
-['aS','aE'].forEach(i=>$('#'+i).addEventListener('input',rCars));
+document.addEventListener('click',e=>{const w=e.target.closest('[data-wk]');if(w){wk0=+w.dataset.wk?wk0+(+w.dataset.wk):0;rCars();return}const d=e.target.closest('td[data-tip]');if(d)$('#calTip').textContent=d.dataset.tip});
+const mUrl=p=>sb.storage.from('media').getPublicUrl(p).data.publicUrl;
+const mFiles=m=>[...(m.img?[{kind:'img',src:m.img,name:'evcnx.jpg'}]:[]),...(m.files||[]).map(f=>({...f,src:mUrl(f.path)}))];
+const mCap=m=>(m.caption||'')+(m.caption?'\n\n':'')+'📲 จองออนไลน์: '+link();
 function rMedia(){const M=[...S.media].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
- const md=M.map(m=>{const cap=(m.caption||'')+(m.caption?'\n':'')+'📲 จองออนไลน์: '+link();return `<div class="card">${m.type==='vid'?`<a class="pic" href="${esc(m.url)}" target="_blank" rel="noopener" style="text-decoration:none">▶️</a>`:`<div class="pic" style="background-image:url('${esc(m.img)}')"></div>`}<div class="cap">${esc(cap)}</div><div class="row"><button class="lime" data-copy="md" data-id="${esc(m.id)}">คัดลอกข้อความ</button>${m.type==='vid'?`<a class="btn" href="${esc(m.url)}" target="_blank" rel="noopener">เปิดคลิป</a>`:`<a class="btn" href="${esc(m.img)}" download="evcnx-${esc(m.id)}.jpg">ดาวน์โหลด</a>${navigator.canShare?`<button data-share="${esc(m.id)}">แชร์</button>`:''}`}</div></div>`});
- const cars=S.cars.filter(c=>pic(c)&&c.status!=='soon').map(c=>`<div class="card"><div class="pic" style="background-image:url('${esc(pic(c))}')"></div><div class="cap">${esc(caption(c))}</div><div class="row"><button class="lime" data-copy="car" data-id="${esc(c.id)}">คัดลอกข้อความ</button><a class="btn" href="${esc(pic(c))}" download="${esc(c.model)}.jpg">ดาวน์โหลด</a></div></div>`);
- $('#mdList').innerHTML=[...md,...cars].join('')||'<p class="empty">ยังไม่มีรูปหรือคลิป</p>'}
+ const md=M.map(m=>{const F=mFiles(m);return `<div class="card post">${F.length?`<div class="gal">${F.map((f,i)=>`<div>${f.kind==='vid'?`<video src="${esc(f.src)}" preload="metadata" controls playsinline></video>`:`<img src="${esc(f.src)}" alt="" loading="lazy">`}<a class="dl" href="${esc(f.src)}${f.path?'?download='+encodeURIComponent(f.name||'evcnx'):''}" download="${esc(f.name||'evcnx')}">⬇</a></div>`).join('')}</div>`:''}<div class="pb"><div class="mt">${esc(fdt(m.at))}</div><div class="cap">${esc(mCap(m))}</div>${m.url?`<p style="margin:0 0 8px"><a href="${esc(m.url)}" target="_blank" rel="noopener" style="color:var(--lime)">▶️ เปิดโพสต์/คลิปต้นฉบับ</a></p>`:''}<div class="row"><button class="lime" data-copy="md" data-id="${esc(m.id)}">คัดลอกข้อความ</button>${F.length?`<button data-dlall="${esc(m.id)}">โหลดทั้งหมด (${F.length})</button>`:''}${F.length&&navigator.canShare?`<button data-share="${esc(m.id)}">แชร์ / บันทึกลงเครื่อง</button>`:''}</div></div></div>`});
+ const cars=S.cars.filter(c=>pic(c)&&c.status!=='soon').map(c=>`<div class="card post"><div class="pic" style="background-image:url('${esc(pic(c))}');margin:0;border-radius:0"></div><div class="pb"><div class="cap">${esc(caption(c))}</div><div class="row"><button class="lime" data-copy="car" data-id="${esc(c.id)}">คัดลอกข้อความ</button><a class="btn" href="${esc(pic(c))}" download="${esc(c.model)}.jpg">ดาวน์โหลด</a></div></div></div>`);
+ $('#mdList').innerHTML=(md.length?md.join(''):'<p class="empty">ร้านยังไม่ได้ลงโพสต์</p>')+(cars.length?'<h2 style="grid-column:1/-1">รูปรถพร้อมข้อความ</h2>'+cars.join(''):'')}
 const B=n=>'฿'+Math.round(num(n)).toLocaleString('en-US');
 function rBal(){const m=S.me,bal=Math.floor(num(m.earned)-num(m.out)),P=m.payouts||[],pend=P.find(p=>p.status==='requested');
  $('#balBox').innerHTML=`<div class="row"><span class="grow"><span class="mt">ถอนได้</span><br><span class="price">${B(Math.max(0,bal))}</span></span><button class="lime" id="wdB" ${pend||bal<=0?'disabled style="opacity:.5"':''}>แจ้งถอนค่าคอม</button></div><div class="mt" style="margin-top:6px">ค่าคอมทั้งหมด ${B(m.earned)} · โอนแล้ว ${B(P.filter(p=>p.status==='paid').reduce((s,p)=>s+num(p.thb),0))}${pend?` · รอโอน ${B(pend.thb)}`:''}</div>${pend?'<div class="mt" style="margin-top:4px">ส่งคำขอถอนแล้ว รอแอดมินโอนเงิน</div>':''}`;
@@ -91,16 +115,24 @@ function rBal(){const m=S.me,bal=Math.floor(num(m.earned)-num(m.out)),P=m.payout
 async function reloadMe(){const{data}=await sb.rpc('sales_me');if(data)S.me=data}
 document.addEventListener('click',async e=>{if(e.target.id!=='wdB')return;const bal=Math.floor(num(S.me.earned)-num(S.me.out));const note=window.prompt(`แจ้งถอน ${B(bal)}\nใส่ช่องทางรับเงิน เช่น ชื่อธนาคารและเลขบัญชี หรือเบอร์ OnePay`,'');if(note===null)return;
  e.target.disabled=true;const{error}=await sb.rpc('sales_withdraw',{note});if(error){toast(error.message);e.target.disabled=false;return}toast('ส่งคำขอถอนแล้ว');await reloadMe();rMe()});
-function rMe(){rBal();$('#myLink').textContent=link();if(!$('#mM').value)$('#mM').value=dstr(new Date()).slice(0,7);const mo=$('#mM').value;
+const cB=r=>days(r)*num(r.commDay)/(num(r.thbRate)||RT());
+function perDay(R){const m={};R.filter(r=>r.status!=='reserved').forEach(r=>{const a=new Date(r.start),n=days(r),v=num(r.commDay)/(num(r.thbRate)||RT());for(let i=0;i<n;i++){const d=dstr(new Date(a.getFullYear(),a.getMonth(),a.getDate()+i));(m[d]=m[d]||{v:0,n:0,c:[]}).v+=v;m[d].n++;m[d].c.push(r)}});return m}
+function rMe(){rBal();{const R=S.me.rows||[],PD=perDay(R),T=dstr(new Date()),M=T.slice(0,7);
+ $('#kpAll').innerHTML=`<div class="card"><span class="mt">วันนี้</span><b>${B(PD[T]?.v||0)}</b></div><div class="card"><span class="mt">เดือนนี้</span><b>${B(Object.entries(PD).filter(([d])=>d.startsWith(M)).reduce((s,[,x])=>s+x.v,0))}</b></div><div class="card"><span class="mt">ทั้งหมด</span><b>${B(S.me.earned)}</b></div>`;
+ const L=[...R.filter(r=>r.status!=='reserved').map(r=>({at:r.start,t:`${r.cust||'ลูกค้า'} · ${S.cars.find(c=>c.id===r.carId)?.model||''} · ${days(r)} วัน${r.status==='active'?' (กำลังเช่า)':''}`,v:cB(r)})),...(S.me.payouts||[]).filter(p=>p.status==='paid').map(p=>({at:p.paidAt||p.reqAt,t:'โอนค่าคอมให้แล้ว'+(p.method?' · '+p.method:''),v:-num(p.thb)}))].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+ $('#ledger').innerHTML=L.length?L.map(x=>`<div class="ln"><span><span class="mt">${esc(fdt(x.at).slice(0,5))}</span> ${esc(x.t)}</span><span class="${x.v<0?'mi':'pl'}">${x.v<0?'−':'+'}${B(Math.abs(x.v))}</span></div>`).join(''):'<p class="empty" style="padding:8px">ยังไม่มีประวัติ</p>';}
+$('#myLink').textContent=link();if(!$('#mM').value)$('#mM').value=dstr(new Date()).slice(0,7);const mo=$('#mM').value;
  const L=(S.me.rows||[]).filter(r=>String(r.start).slice(0,7)===mo),C=L.filter(r=>r.status!=='reserved');
+ {const PD=perDay(S.me.rows||[]),E=Object.entries(PD).filter(([d])=>d.startsWith(mo)).sort((a,b)=>b[0].localeCompare(a[0]));$('#dayList').innerHTML=E.length?E.map(([d,x])=>`<div class="ln"><span>${d.slice(8)}/${d.slice(5,7)} · ${x.n} คัน <span class="mt">${esc([...new Set(x.c.map(r=>r.cust))].join(', '))}</span></span><span class="pl">+${B(x.v)}</span></div>`).join(''):'<p class="empty" style="padding:8px">เดือนนี้ยังไม่มีค่าคอม</p>'}
  const amt=C.reduce((s,r)=>s+days(r)*num(r.commDay)/(num(r.thbRate)||RT()),0);
  $('#kp').innerHTML=`<div class="card"><span class="mt">ค่าคอม</span><b>฿${Math.round(amt).toLocaleString('en-US')}</b></div><div class="card"><span class="mt">ลูกค้า</span><b>${new Set(C.map(r=>r.cust+r.id)).size}</b></div><div class="card"><span class="mt">วันเช่า</span><b>${C.reduce((s,r)=>s+days(r),0)}</b></div>`;
  const car=id=>S.cars.find(c=>c.id===id);
  $('#myList').innerHTML=L.length?L.map(r=>{const c=car(r.carId),ok=r.status!=='reserved';return `<div class="card" style="margin-bottom:10px"><div class="row"><b class="grow">${esc(r.cust||'ลูกค้า')} · ${esc(c?.model||'')}</b><span class="chip ${ok?'ok':'wt'}">${r.status==='reserved'?'ยืนยันแล้ว รอรับรถ':r.status==='active'?'รับรถแล้ว กำลังเช่า':'คืนรถแล้ว'}</span></div><div class="steps">${[0,1,2].map(i=>`<i class="${i<=({reserved:0,active:1,returned:2}[r.status]??0)?'on':''}"></i>`).join('')}</div><div class="stl"><span>ยืนยันการจอง</span><span>รับรถ / กำลังเช่า</span><span>คืนรถ</span></div><div class="mt">${esc(fdt(r.start))} → ${esc(fdt(r.end))} · ${days(r)} วัน</div><div class="row" style="margin-top:4px"><span class="grow mt">${days(r)} วัน × ${baht(r.commDay,r.thbRate)}</span><b>${ok?baht(days(r)*num(r.commDay),r.thbRate):'<span class="mt">ยังไม่นับ</span>'}</b></div></div>`}).join(''):'<p class="empty">เดือนนี้ยังไม่มีลูกค้าของคุณ</p>'}
 $('#mM').addEventListener('change',rMe);
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(b){const k=b.dataset.copy,id=b.dataset.id;
-  if(k==='link')copy(link());else if(k==='car'){const c=S.cars.find(x=>x.id===id);if(c)copy(caption(c))}else{const m=S.media.find(x=>x.id===id);if(m)copy((m.caption||'')+(m.caption?'\n':'')+'📲 จองออนไลน์: '+link())}return}
- const sh=e.target.closest('[data-share]');if(sh){const m=S.media.find(x=>x.id===sh.dataset.share);if(!m)return;try{const bl=await (await fetch(m.img)).blob(),f=new File([bl],'evcnx.jpg',{type:'image/jpeg'}),txt=(m.caption||'')+'\n📲 '+link();if(navigator.canShare({files:[f]}))await navigator.share({files:[f],text:txt});else copy(txt)}catch(_){}}});
+  if(k==='link')copy(link());else if(k==='car'){const c=S.cars.find(x=>x.id===id);if(c)copy(caption(c))}else{const m=S.media.find(x=>x.id===id);if(m)copy(mCap(m))}return}
+ const da=e.target.closest('[data-dlall]');if(da){const m=S.media.find(x=>x.id===da.dataset.dlall);if(!m)return;for(const f of mFiles(m)){const a=document.createElement('a');a.href=f.src+(f.path?'?download='+encodeURIComponent(f.name||'evcnx'):'');a.download=f.name||'evcnx';document.body.appendChild(a);a.click();a.remove();await new Promise(r=>setTimeout(r,700))}return}
+ const sh=e.target.closest('[data-share]');if(sh){const m=S.media.find(x=>x.id===sh.dataset.share);if(!m)return;const txt=mCap(m);copy(txt);try{toast('กำลังเตรียมไฟล์...');const fs=[];for(const f of mFiles(m)){const bl=await (await fetch(f.src)).blob();fs.push(new File([bl],f.name||('evcnx.'+(bl.type.split('/')[1]||'jpg')),{type:bl.type}))}if(navigator.canShare({files:fs}))await navigator.share({files:fs,text:txt});else toast('เครื่องนี้แชร์ไฟล์ไม่ได้ ใช้ปุ่มโหลดแทน')}catch(_){}}});
 (async()=>{try{
  const user=await claude.use('user');uid=await user.id();sb=window.EV_SB;code=String(uid||'').slice(0,8);
  const [cars,photos,cfg]=await Promise.all([rows('cars'),rows('photos'),rows('config')]);S.cars=cars;S.photos=Object.fromEntries(photos.map(p=>[p.id,p]));
