@@ -6,7 +6,7 @@
   const C = window.EV_CONFIG || {};
   const SITE = window.EV_SITE || 'customer';
   const ok = C.url && C.key && !/YOUR_/.test(C.url + C.key) && window.supabase;
-  const sb = ok ? window.supabase.createClient(C.url, C.key, SITE === 'staff' ? {} : { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'ev-cust' } }) : null;
+  const sb = ok ? window.supabase.createClient(C.url, C.key, window.EV_AREA === 'partner' ? { auth: { storageKey: 'ev-partner' } } : SITE === 'staff' ? {} : { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'ev-cust' } }) : null;
   window.EV_SB = sb;
 
   const LS = {
@@ -99,7 +99,7 @@
   let session = null;
   /* one language choice for every page (localStorage evcnx-lang) */
   const lang = () => { try { return localStorage.getItem('evcnx-lang') || 'th' } catch (e) { return 'th' } };
-  const LO = {"เจ้าของรถร่วม (partner)": "ເຈົ້າຂອງລົດຮ່ວມ (partner)", "ทีมงาน": "ທີມງານ", "เข้าสู่ระบบด้วยอีเมลและรหัสของคุณ": "ເຂົ້າລະບົບດ້ວຍອີເມວ ແລະ ລະຫັດຂອງທ່ານ", "ชื่อเล่น / ชื่อที่ทีมเห็น": "ຊື່ຫຼິ້ນ / ຊື່ທີ່ທີມເຫັນ", "ตำแหน่งงานของคุณ": "ຕຳແໜ່ງວຽກຂອງທ່ານ", "— เลือกตำแหน่ง —": "— ເລືອກຕຳແໜ່ງ —", "แอดมิน": "ແອັດມິນ", "ทีมขาย (ฟรีแลนซ์)": "ທີມຂາຍ (ຟຣີແລນ)", "คนขับ / ส่ง-รับรถ": "ຄົນຂັບ / ສົ່ງ-ຮັບລົດ", "บัญชี": "ບັນຊີ", "การตลาด": "ການຕະຫຼາດ", "เจ้าของร้านต้องกดอนุมัติก่อน จึงจะเข้าใช้งานตามตำแหน่งได้": "ເຈົ້າຂອງຮ້ານຕ້ອງອະນຸມັດກ່ອນ ຈຶ່ງໃຊ້ງານຕາມຕຳແໜ່ງໄດ້", "อีเมล": "ອີເມວ", "รหัสผ่าน (อย่างน้อย 6 ตัว)": "ລະຫັດຜ່ານ (ຢ່າງໜ້ອຍ 6 ຕົວ)", "ดูรหัส": "ເບິ່ງລະຫັດ", "ซ่อน": "ເຊື່ອງ", "เข้าสู่ระบบ": "ເຂົ້າລະບົບ", "ยังไม่มีบัญชี? สร้างรหัสของฉัน": "ຍັງບໍ່ມີບັນຊີ? ສ້າງລະຫັດຂອງຂ້ອຍ", "ลืมรหัสผ่าน": "ລືມລະຫັດຜ່ານ", "สร้างบัญชี": "ສ້າງບັນຊີ", "มีบัญชีแล้ว? เข้าสู่ระบบ": "ມີບັນຊີແລ້ວ? ເຂົ້າລະບົບ", "ใส่อีเมลก่อน": "ໃສ່ອີເມວກ່ອນ", "ส่งลิงก์ตั้งรหัสใหม่ไปที่อีเมลแล้ว": "ສົ່ງລິ້ງຕັ້ງລະຫັດໃໝ່ໄປທີ່ອີເມວແລ້ວ", "เลือกตำแหน่งงานก่อน": "ເລືອກຕຳແໜ່ງວຽກກ່ອນ", "สร้างบัญชีแล้ว เปิดอีเมลเพื่อยืนยัน แล้วกลับมาเข้าสู่ระบบ": "ສ້າງບັນຊີແລ້ວ ເປີດອີເມວເພື່ອຢືນຢັນ ແລ້ວກັບມາເຂົ້າລະບົບ", "ตั้งรหัสผ่านใหม่ (อย่างน้อย 6 ตัว)": "ຕັ້ງລະຫັດຜ່ານໃໝ່ (ຢ່າງໜ້ອຍ 6 ຕົວ)", "ตั้งรหัสใหม่แล้ว": "ຕັ້ງລະຫັດໃໝ່ແລ້ວ"};
+  const LO = {"เจ้าของรถร่วม": "ເຈົ້າຂອງລົດຮ່ວມ", "เจ้าของร้านต้องอนุมัติและผูกรถของคุณก่อน จึงจะเห็นข้อมูล": "ເຈົ້າຂອງຮ້ານຕ້ອງອະນຸມັດ ແລະ ຜູກລົດຂອງທ່ານກ່ອນ", "เจ้าของรถร่วม (partner)": "ເຈົ້າຂອງລົດຮ່ວມ (partner)", "ทีมงาน": "ທີມງານ", "เข้าสู่ระบบด้วยอีเมลและรหัสของคุณ": "ເຂົ້າລະບົບດ້ວຍອີເມວ ແລະ ລະຫັດຂອງທ່ານ", "ชื่อเล่น / ชื่อที่ทีมเห็น": "ຊື່ຫຼິ້ນ / ຊື່ທີ່ທີມເຫັນ", "ตำแหน่งงานของคุณ": "ຕຳແໜ່ງວຽກຂອງທ່ານ", "— เลือกตำแหน่ง —": "— ເລືອກຕຳແໜ່ງ —", "แอดมิน": "ແອັດມິນ", "ทีมขาย (ฟรีแลนซ์)": "ທີມຂາຍ (ຟຣີແລນ)", "คนขับ / ส่ง-รับรถ": "ຄົນຂັບ / ສົ່ງ-ຮັບລົດ", "บัญชี": "ບັນຊີ", "การตลาด": "ການຕະຫຼາດ", "เจ้าของร้านต้องกดอนุมัติก่อน จึงจะเข้าใช้งานตามตำแหน่งได้": "ເຈົ້າຂອງຮ້ານຕ້ອງອະນຸມັດກ່ອນ ຈຶ່ງໃຊ້ງານຕາມຕຳແໜ່ງໄດ້", "อีเมล": "ອີເມວ", "รหัสผ่าน (อย่างน้อย 6 ตัว)": "ລະຫັດຜ່ານ (ຢ່າງໜ້ອຍ 6 ຕົວ)", "ดูรหัส": "ເບິ່ງລະຫັດ", "ซ่อน": "ເຊື່ອງ", "เข้าสู่ระบบ": "ເຂົ້າລະບົບ", "ยังไม่มีบัญชี? สร้างรหัสของฉัน": "ຍັງບໍ່ມີບັນຊີ? ສ້າງລະຫັດຂອງຂ້ອຍ", "ลืมรหัสผ่าน": "ລືມລະຫັດຜ່ານ", "สร้างบัญชี": "ສ້າງບັນຊີ", "มีบัญชีแล้ว? เข้าสู่ระบบ": "ມີບັນຊີແລ້ວ? ເຂົ້າລະບົບ", "ใส่อีเมลก่อน": "ໃສ່ອີເມວກ່ອນ", "ส่งลิงก์ตั้งรหัสใหม่ไปที่อีเมลแล้ว": "ສົ່ງລິ້ງຕັ້ງລະຫັດໃໝ່ໄປທີ່ອີເມວແລ້ວ", "เลือกตำแหน่งงานก่อน": "ເລືອກຕຳແໜ່ງວຽກກ່ອນ", "สร้างบัญชีแล้ว เปิดอีเมลเพื่อยืนยัน แล้วกลับมาเข้าสู่ระบบ": "ສ້າງບັນຊີແລ້ວ ເປີດອີເມວເພື່ອຢືນຢັນ ແລ້ວກັບມາເຂົ້າລະບົບ", "ตั้งรหัสผ่านใหม่ (อย่างน้อย 6 ตัว)": "ຕັ້ງລະຫັດຜ່ານໃໝ່ (ຢ່າງໜ້ອຍ 6 ຕົວ)", "ตั้งรหัสใหม่แล้ว": "ຕັ້ງລະຫັດໃໝ່ແລ້ວ"};
   const T = (th, en) => (lang() === 'en' ? en : lang() === 'lo' ? (LO[th] || th) : th);
   function thai(m) {
     m = String(m || ''); if (lang() === 'en') return m;
@@ -135,13 +135,14 @@
 #evLogin .alt{background:#f3f5fa;color:#0e1220;margin-top:10px}#evLogin .msg{min-height:22px;margin-top:10px;font-size:14px;color:#c4202a}
 #evLogin i{width:max-content;padding:10px 16px;border-radius:14px;background:#000;display:grid;place-items:center}</style>
 <form><select id="evLang" aria-label="Language" style="float:right;font:inherit;font-size:14px;padding:6px 8px;border-radius:10px;border:1.5px solid #e2e6ef;background:#f3f5fa;color:#0e1220"><option value="th">ไทย</option><option value="lo">ລາວ</option><option value="en">English</option></select><i><img src="logo-wide.png" alt="EVCNX Vientiane" height="40"></i>
-<h1>EVCNX ${T('ทีมงาน', 'Team')}</h1><p id="evLT">${T('เข้าสู่ระบบด้วยอีเมลและรหัสของคุณ', 'Sign in with your email and password')}</p>
+<h1>EVCNX ${window.EV_AREA === 'partner' ? T('เจ้าของรถร่วม', 'Partner') : T('ทีมงาน', 'Team')}</h1><p id="evLT">${T('เข้าสู่ระบบด้วยอีเมลและรหัสของคุณ', 'Sign in with your email and password')}</p>
 <div id="evNameW" hidden><label for="evName">${T('ชื่อเล่น / ชื่อที่ทีมเห็น', 'Your name')}</label><input id="evName" autocomplete="name"><label for="evRole">${T('ตำแหน่งงานของคุณ', 'Your job')}</label><select id="evRole" style="width:100%;min-height:48px;font:inherit;padding:10px 14px;border-radius:14px;border:1.5px solid #e2e6ef;background:#f3f5fa;color:#0e1220"><option value="">${T('— เลือกตำแหน่ง —', '— choose —')}</option><option value="admin">${T('แอดมิน', 'Admin')}</option><option value="sales">${T('ทีมขาย (ฟรีแลนซ์)', 'Sales (freelance)')}</option><option value="driver">${T('คนขับ / ส่ง-รับรถ', 'Driver')}</option><option value="account">${T('บัญชี', 'Accounts')}</option><option value="marketing">${T('การตลาด', 'Marketing')}</option><option value="partner">${T('เจ้าของรถร่วม (partner)', 'Car partner')}</option></select><p style="margin:6px 0 0;font-size:13px">${T('เจ้าของร้านต้องกดอนุมัติก่อน จึงจะเข้าใช้งานตามตำแหน่งได้', 'The owner approves your job before you can use it')}</p></div>
 <label for="evEmail">${T('อีเมล', 'Email')}</label><input id="evEmail" type="email" autocomplete="email" required>
 <label for="evPass">${T('รหัสผ่าน (อย่างน้อย 6 ตัว)', 'Password (6+ characters)')}</label><div class="pw"><input id="evPass" type="password" autocomplete="current-password" minlength="6" required><button type="button" id="evEye">${T('ดูรหัส', 'Show')}</button></div>
 <button type="submit" id="evGo">${T('เข้าสู่ระบบ', 'Sign in')}</button><button type="button" class="alt" id="evSw">${T('ยังไม่มีบัญชี? สร้างรหัสของฉัน', 'No account? Create mine')}</button>
 <button type="button" class="alt" id="evFg">${T('ลืมรหัสผ่าน', 'Forgot password')}</button><div class="msg" id="evMsg" role="status"></div></form>`;
       document.body.appendChild(w);
+      if (window.EV_AREA === 'partner') { const s = w.querySelector('#evRole'); s.value = 'partner'; s.hidden = true; s.style.display = 'none'; s.previousElementSibling.style.display = 'none'; s.nextElementSibling.textContent = T('เจ้าของร้านต้องอนุมัติและผูกรถของคุณก่อน จึงจะเห็นข้อมูล', 'The owner approves you and links your cars before you see anything') }
       let up = false; const $ = i => w.querySelector('#' + i), msg = (m, ok) => { $('evMsg').textContent = ok ? m : thai(m); $('evMsg').style.color = ok ? '#0b7a43' : '#c4202a' };
       $('evLang').value = lang(); $('evLang').onchange = () => { try { localStorage.setItem('evcnx-lang', $('evLang').value) } catch (e) {} location.reload() };
       $('evEye').onclick = () => { const p = $('evPass'), h = p.type === 'password'; p.type = h ? 'text' : 'password'; $('evEye').textContent = h ? T('ซ่อน', 'Hide') : T('ดูรหัส', 'Show') };
@@ -152,7 +153,7 @@
         e.preventDefault(); $('evGo').disabled = true; msg('');
         const email = $('evEmail').value.trim(), password = $('evPass').value;
         if (up && !$('evRole').value) { $('evGo').disabled = false; return msg(T('เลือกตำแหน่งงานก่อน', 'Choose your job first')) }
-        const r = up ? await sb.auth.signUp({ email, password, options: { data: { name: $('evName').value.trim(), wantRole: $('evRole').value } } }) : await sb.auth.signInWithPassword({ email, password });
+        const r = up ? await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.href.split('#')[0].split('?')[0], data: { name: $('evName').value.trim(), wantRole: $('evRole').value } } }) : await sb.auth.signInWithPassword({ email, password });
         $('evGo').disabled = false;
         if (r.error) return msg(r.error.message);
         if (!r.data.session) return msg(T('สร้างบัญชีแล้ว เปิดอีเมลเพื่อยืนยัน แล้วกลับมาเข้าสู่ระบบ', 'Account created. Confirm from your email, then sign in'), 1);
