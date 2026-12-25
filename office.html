@@ -94,7 +94,7 @@ pre,.scroll{overflow-x:auto}
   <a href="staff.html" style="color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:8px;height:40px;display:inline-flex;align-items:center;padding:0 12px;text-decoration:none;font-size:15px;font-weight:600">📱 แอป / App</a><span id="me" style="font-size:14px;opacity:.9"></span><select id="lang" aria-label="Language"><option value="th">ไทย</option><option value="lo">ລາວ</option><option value="en">English</option></select>
  </div>
  <nav class="tabs" id="tabs">
-  <a href="#dashboard" data-i="dash">ภาพรวม</a><a href="#cars" data-i="cars">รถ</a><a href="#bookings" data-i="book">การจอง</a><a href="#deposits" data-i="deps">เงินประกัน</a><a href="#customers" data-i="cust">ลูกค้า</a><a href="#reports" data-i="rep">รายงาน</a><a href="#rates" data-i="rates">อัตราแลกเปลี่ยน</a>
+  <a href="#dashboard" data-i="dash">ภาพรวม</a><a href="#cars" data-i="cars">รถ</a><a href="#bookings" data-i="book">การจอง</a><a href="#deposits" data-i="deps">เงินประกัน</a><a href="#customers" data-i="cust">ลูกค้า</a><a href="#reports" data-i="rep">รายงาน</a><a href="#sales" data-i="salesT">ทีมขาย</a><a href="#rates" data-i="rates">อัตราแลกเปลี่ยน</a>
  </nav>
 </header>
 <div id="note" class="note" hidden></div>
@@ -131,6 +131,13 @@ pre,.scroll{overflow-x:auto}
   <div class="kpis" id="rk"></div>
   <div class="grid2"><div class="panel"><h2 data-i="byCar">รายได้และการใช้งานรายคัน</h2><div id="rCar"></div></div><div><div class="panel"><h2 data-i="byMethod">ช่องทางชำระเงิน</h2><div id="rMet"></div></div><div class="panel"><h2 data-i="byCost">รายจ่ายตามประเภท</h2><div id="rCost"></div></div></div></div>
   <div class="grid2"><div class="panel"><h2 data-i="actLog">บันทึกการทำงานล่าสุด</h2><ul class="list" id="rLog"></ul></div><div class="panel"><h2 data-i="byStaff">ทีมงานเดือนนี้</h2><div id="rStaff"></div></div></div>
+ </section>
+ <section class="view" id="v-sales">
+  <h1 data-i="salesT">ทีมขาย</h1><p class="sub" data-i="salesSub">ผลงานคนขาย นับเฉพาะการจองที่ลูกค้ารับรถแล้ว ใช้ประเมินผลและพิจารณาโบนัส</p>
+  <div class="tool"><label class="nw"><span data-i="period">ช่วงเวลา</span> <select id="slP"><option value="m" data-i="pMonth">เดือน</option><option value="q" data-i="pQuarter">ไตรมาส</option><option value="y" data-i="pYear">ทั้งปี</option><option value="all" data-i="pAll">ทั้งหมด</option></select></label><label class="nw"><input type="month" id="slM"></label><button class="p" id="addBonus" data-i="addBonus">+ บันทึกโบนัส</button><button id="copySl" data-i="copyRep">คัดลอกสรุป</button></div>
+  <div class="kpis" id="slK"></div>
+  <div class="scroll"><table class="stack" id="slT"></table></div>
+  <div class="grid2"><div class="panel"><h2 data-i="bonusH">ประวัติโบนัส</h2><ul class="list" id="slB"></ul></div><div class="panel"><h2 data-i="payH">ประวัติการโอนค่าคอม</h2><ul class="list" id="slPay"></ul></div></div>
  </section>
  <section class="view" id="v-deposits">
   <h1 data-i="deps">เงินประกัน</h1><p class="sub" data-i="depSub">ติดตามเงินประกันที่ต้องคืนลูกค้าหลังคืนรถ</p>
@@ -182,16 +189,16 @@ depHeld:['ถือประกันอยู่ (รถยังไม่ค�
 depDeduct:['หักจากประกัน','ຫັກຈາກປະກັນ','Deduct from deposit'],depReason:['เหตุผลที่หัก','ເຫດຜົນທີ່ຫັກ','Reason for deduction'],depNow:['คืนเงินประกันให้ลูกค้าแล้วตอนนี้','ຄືນເງິນປະກັນໃຫ້ລູກຄ້າແລ້ວຕອນນີ້','Deposit refunded to customer now'],refundMethod:['คืนผ่าน','ຄືນຜ່ານ','Refund via'],doRefund:['คืนประกัน','ຄືນປະກັນ','Refund deposit'],refundAmt:['ยอดที่คืน','ຍອດທີ່ຄືນ','Amount refunded'],deducted:['หัก','ຫັກ','Deducted'],refunded:['คืน','ຄືນ','Refunded'],returnedOn:['วันคืนรถ','ວັນສົ່ງຄືນ','Returned'],
 deposit_m:['หักจากประกัน','ຫັກຈາກປະກັນ','From deposit'],
 costs:['รายจ่าย','ລາຍຈ່າຍ','Expenses'],addCost:['บันทึกรายจ่าย','ບັນທຶກລາຍຈ່າຍ','Add expense'],costType:['ประเภท','ປະເພດ','Type'],profit:['กำไร','ກຳໄລ','Profit'],
-c_charge:['ค่าชาร์จไฟ','ຄ່າສາກໄຟ','Charging'],c_clean:['ค่าล้างรถ','ຄ່າລ້າງລົດ','Cleaning'],c_deliver:['ค่าส่ง-รับรถ','ຄ່າສົ່ງ-ຮັບລົດ','Delivery'],c_repair:['ค่าซ่อม/ความเสียหาย','ຄ່າສ້ອມ/ຄວາມເສຍຫາຍ','Repair / damage'],c_commission:['ค่านายหน้า','ຄ່ານາຍໜ້າ','Commission'],c_fine:['ค่าปรับจราจร','ຄ່າປັບຈະລາຈອນ','Traffic fine'],c_other:['อื่นๆ','ອື່ນໆ','Other'],
+c_charge:['ค่าชาร์จไฟ','ຄ່າສາກໄຟ','Charging'],c_clean:['ค่าล้างรถ','ຄ່າລ້າງລົດ','Cleaning'],c_deliver:['ค่าส่ง-รับรถ','ຄ່າສົ່ງ-ຮັບລົດ','Delivery'],c_repair:['ค่าซ่อม/ความเสียหาย','ຄ່າສ້ອມ/ຄວາມເສຍຫາຍ','Repair / damage'],c_commission:['ค่าคอม/ค่านายหน้า','ຄ່າຄອມ','Commission'],c_bonus:['โบนัสทีมขาย','ໂບນັດທີມຂາຍ','Sales bonus'],salesT:['ทีมขาย','ທີມຂາຍ','Sales team'],salesSub:['ผลงานคนขาย นับเฉพาะการจองที่ลูกค้ารับรถแล้ว ใช้ประเมินผลและพิจารณาโบนัส','ຜົນງານຄົນຂາຍ','Seller results (picked-up bookings only), for reviews and bonuses'],period:['ช่วงเวลา','ໄລຍະເວລາ','Period'],pMonth:['เดือน','ເດືອນ','Month'],pQuarter:['ไตรมาส','ໄຕມາດ','Quarter'],pYear:['ทั้งปี','ທັງປີ','Year'],pAll:['ทั้งหมด','ທັງໝົດ','All time'],addBonus:['+ บันทึกโบนัส','+ ບັນທຶກໂບນັດ','+ Record bonus'],bonusH:['ประวัติโบนัส','ປະຫວັດໂບນັດ','Bonus history'],payH:['ประวัติการโอนค่าคอม','ປະຫວັດການໂອນຄ່າຄອມ','Commission payouts'],slRank:['อันดับ','ອັນດັບ','#'],slSeller:['คนขาย','ຄົນຂາຍ','Seller'],slBk:['การจอง','ການຈອງ','Bookings'],slCu:['ลูกค้า','ລູກຄ້າ','Customers'],slDays:['วันเช่า','ມື້ເຊົ່າ','Rental days'],slRev:['ยอดเช่า','ຍອດເຊົ່າ','Rental sales'],slComm:['ค่าคอม','ຄ່າຄອມ','Commission'],slPaid:['โอนแล้ว (ทั้งหมด)','ໂອນແລ້ວ','Paid out (all time)'],slBonus:['โบนัส','ໂບນັດ','Bonus'],slNone:['ยังไม่มีการจองที่มีคนขาย','ຍັງບໍ່ມີ','No seller bookings yet'],bAgent:['คนขาย','ຄົນຂາຍ','Seller'],bThb:['จำนวนโบนัส (บาท)','ຈຳນວນ (ບາດ)','Amount (THB)'],bReason:['เหตุผล / งวด','ເຫດຜົນ','Reason / period'],bMethod:['โอนผ่าน','ໂອນຜ່ານ','Paid via'],bTot:['โบนัสในช่วงนี้','ໂບນັດ','Bonus in period'],slTop:['ขายเก่งสุด','ຂາຍເກັ່ງສຸດ','Top seller'],c_fine:['ค่าปรับจราจร','ຄ່າປັບຈະລາຈອນ','Traffic fine'],c_other:['อื่นๆ','ອື່ນໆ','Other'],
 income:['รายรับ','ລາຍຮັບ','Income'],expense:['รายจ่าย','ລາຍຈ່າຍ','Expenses'],byCost:['รายจ่ายตามประเภท','ລາຍຈ່າຍຕາມປະເພດ','Expenses by type'],actLog:['บันทึกการทำงานล่าสุด','ບັນທຶກການເຮັດວຽກລ່າສຸດ','Recent activity'],byStaff:['ทีมงานเดือนนี้','ທີມງານເດືອນນີ້','Team this month'],copyRep:['คัดลอกสรุปส่งเจ้าของ','ສຳເນົາສະຫຼຸບສົ່ງເຈົ້າຂອງ','Copy owner summary'],
 someone:['ทีมงาน','ທີມງານ','Staff'],you:['คุณ','ທ່ານ','You'],acts:['รายการ','ລາຍການ','actions'],
-l_carNew:['เพิ่มรถ','ເພີ່ມລົດ','added car'],l_carEdit:['แก้ไขรถ','ແກ້ໄຂລົດ','edited car'],l_carDel:['ลบรถ','ລຶບລົດ','deleted car'],l_cuNew:['เพิ่มลูกค้า','ເພີ່ມລູກຄ້າ','added customer'],l_cuEdit:['แก้ไขลูกค้า','ແກ້ໄຂລູກຄ້າ','edited customer'],l_cuDel:['ลบลูกค้า','ລຶບລູກຄ້າ','deleted customer'],l_bkNew:['สร้างการจอง','ສ້າງການຈອງ','created booking'],l_bkEdit:['แก้ไขการจอง','ແກ້ໄຂການຈອງ','edited booking'],l_bkCancel:['ยกเลิกการจอง','ຍົກເລີກການຈອງ','cancelled booking'],l_hand:['ส่งมอบรถ','ມອບລົດ','handed over'],l_ret:['รับคืนรถ','ຮັບລົດຄືນ','checked in'],l_pay:['รับเงิน','ຮັບເງິນ','took payment'],l_cost:['บันทึกรายจ่าย','ບັນທຶກລາຍຈ່າຍ','added expense'],l_costDel:['ลบรายจ่าย','ລຶບລາຍຈ່າຍ','removed expense'],l_refund:['คืนประกัน','ຄືນປະກັນ','refunded deposit'],l_rates:['แก้อัตราแลกเปลี่ยน','ແກ້ອັດຕາແລກປ່ຽນ','changed rates'],
+l_carNew:['เพิ่มรถ','ເພີ່ມລົດ','added car'],l_carEdit:['แก้ไขรถ','ແກ້ໄຂລົດ','edited car'],l_carDel:['ลบรถ','ລຶບລົດ','deleted car'],l_cuNew:['เพิ่มลูกค้า','ເພີ່ມລູກຄ້າ','added customer'],l_cuEdit:['แก้ไขลูกค้า','ແກ້ໄຂລູກຄ້າ','edited customer'],l_cuDel:['ลบลูกค้า','ລຶບລູກຄ້າ','deleted customer'],l_bkNew:['สร้างการจอง','ສ້າງການຈອງ','created booking'],l_bkEdit:['แก้ไขการจอง','ແກ້ໄຂການຈອງ','edited booking'],l_bkCancel:['ยกเลิกการจอง','ຍົກເລີກການຈອງ','cancelled booking'],l_bonus:['บันทึกโบนัส','ບັນທຶກໂບນັດ','Bonus recorded'],l_payout:['โอนค่าคอม','ໂອນຄ່າຄອມ','Commission paid'],l_hand:['ส่งมอบรถ','ມອບລົດ','handed over'],l_ret:['รับคืนรถ','ຮັບລົດຄືນ','checked in'],l_pay:['รับเงิน','ຮັບເງິນ','took payment'],l_cost:['บันทึกรายจ่าย','ບັນທຶກລາຍຈ່າຍ','added expense'],l_costDel:['ลบรายจ่าย','ລຶບລາຍຈ່າຍ','removed expense'],l_refund:['คืนประกัน','ຄືນປະກັນ','refunded deposit'],l_rates:['แก้อัตราแลกเปลี่ยน','ແກ້ອັດຕາແລກປ່ຽນ','changed rates'],
 };
 let LI=0;try{LI=['th','lo','en'].indexOf(localStorage.getItem('evcnx-lang')||'th');if(LI<0)LI=0}catch(e){}
 const t=k=>(D[k]||[k])[LI]||(D[k]||[k])[0];
 const S={cars:[],customers:[],bookings:[],logs:[],rates:{thb:685,usd:21700}};
 let db=null,user=null,me=null;const names={};const got={cars:0,customers:0,bookings:0};
-const CST=['available','rented','charging','maintenance','soon'],BST=['reserved','active','returned','cancelled'],MET=['cash','transfer','card'],COST=['charge','clean','deliver','repair','commission','fine','other'];
+const CST=['available','rented','charging','maintenance','soon'],BST=['reserved','active','returned','cancelled'],MET=['cash','transfer','card'],COST=['charge','clean','deliver','repair','commission','bonus','fine','other'];
 const pad=n=>String(n).padStart(2,'0');
 const dstr=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const todayS=()=>dstr(new Date());
@@ -229,13 +236,13 @@ function applyLang(){document.documentElement.lang=['th','lo','en'][LI];$('#lang
 $('#lang').addEventListener('change',e=>{LI=['th','lo','en'].indexOf(e.target.value);try{localStorage.setItem('evcnx-lang',e.target.value)}catch(_){}const a=$('#carF').value,b=$('#bkF').value,c=$('#dpF').value;applyLang();$('#carF').value=a;$('#bkF').value=b;$('#dpF').value=c;render()});
 
 /* routing */
-const VIEWS=['dashboard','cars','bookings','deposits','customers','reports','rates'];
+const VIEWS=['dashboard','cars','bookings','deposits','customers','reports','sales','rates'];
 const cur=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'dashboard'};
 function route(){const v=cur();$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));render()}
 addEventListener('hashchange',route);
 
 /* render */
-function render(){const v=cur();if(me)$('#me').textContent=names[me]||'';({dashboard:rDash,cars:rCars,bookings:rBooks,deposits:rDeps,customers:rCust,reports:rRep,rates:rRates})[v]()}
+function render(){const v=cur();if(me)$('#me').textContent=names[me]||'';({dashboard:rDash,cars:rCars,bookings:rBooks,deposits:rDeps,customers:rCust,reports:rRep,sales:rSales,rates:rRates})[v]()}
 const openB=()=>S.bookings.filter(b=>b.status==='reserved'||b.status==='active');
 function rDash(){
  const n=new Date();$('#dDate').textContent=n.toLocaleDateString(['th-TH','lo-LA','en-GB'][LI],{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -252,7 +259,7 @@ function rDash(){
  items.sort((a,b)=>String(a[0]).localeCompare(b[0]));
  $('#sched').innerHTML=items.length?items.map(([tm,k,b])=>`<li><span class="tm ${k==='overdue'?'al-bad':''}">${fdt(tm)}</span><span><b>${esc(t(k))}</b> · ${esc(cus(b.customerId)?.name||'—')} · ${esc(car(b.carId)?.plate||'—')}</span><span style="margin-left:auto"><button class="s" data-act="${b.status==='reserved'?'hand':'ret'}" data-id="${esc(b.id)}">${esc(t(b.status==='reserved'?'handover':'ret'))}</button></span></li>`).join(''):`<li class="empty">${esc(t('nothing'))}</li>`;
  const al=[],in7=dstr(new Date(Date.now()+7*864e5)),in30=dstr(new Date(Date.now()+30*864e5));
- S.cars.forEach(c=>{if(num(c.battery)<30&&c.status!=='rented')al.push(['warn',`${t('lowBat')}: ${c.plate} (${num(c.battery)}%)`]);if(c.nextService&&c.nextService<=in7)al.push([c.nextService<T0?'bad':'warn',`${t('svcDue')}: ${c.plate} · ${fd(c.nextService)}`])});
+ S.cars.filter(c=>c.status!=='soon').forEach(c=>{if(num(c.battery)<30&&c.status!=='rented')al.push(['warn',`${t('lowBat')}: ${c.plate} (${num(c.battery)}%)`]);if(c.nextService&&c.nextService<=in7)al.push([c.nextService<T0?'bad':'warn',`${t('svcDue')}: ${c.plate} · ${fd(c.nextService)}`])});
  openB().forEach(b=>{const c=cus(b.customerId);if(c&&c.licExp&&c.licExp<=in30)al.push([c.licExp<T0?'bad':'warn',`${t('licBad')}: ${c.name} · ${fd(c.licExp)}`])});
  S.bookings.forEach(b=>{if(depS(b)==='toRefund')al.push(['bad',`${t('dep_toRefund')}: ${cus(b.customerId)?.name||'—'} · ${kip(num(b.deposit)-num(b.depDeduct))}`])});
  S.bookings.forEach(b=>{if(b.status==='returned'&&total(b)-paid(b)>0)al.push(['bad',`${t('balance')}: ${cus(b.customerId)?.name||'—'} · ${kip(total(b)-paid(b))}`])});
@@ -290,8 +297,36 @@ function rDeps(){
  $('#dpT').innerHTML=`<thead><tr><th>${esc(t('customer'))}</th><th>${esc(t('car'))}</th><th>${esc(t('returnedOn'))}</th><th class="n">${esc(t('deps'))}</th><th class="n">${esc(t('deducted'))}</th><th class="n">${esc(t('refunded'))}</th><th>${esc(t('status'))}</th><th>${esc(t('actions'))}</th></tr></thead><tbody>`+
  (L.length?L.map(b=>{const st=depS(b);return `<tr><td><b>${esc(cus(b.customerId)?.name||'—')}</b><div class="mt">${esc(cus(b.customerId)?.phone||'')}</div></td><td class="nw">${esc(car(b.carId)?.plate||'—')}</td><td class="nw">${b.status==='returned'?fdt(b.retAt?b.retAt:b.end):`<span class="mt">${esc(t('end'))} ${fdt(b.end)}</span>`}</td><td class="n">${kip(b.deposit)}<div class="mt">${baht(b.deposit,b)}${b.depCur?` · ${esc(t(b.depCur))} ${esc(t(b.depMethod||'cash'))}`:''}</div></td><td class="n">${num(b.depDeduct)?kip(b.depDeduct):''}${b.depReason?`<div class="mt">${esc(b.depReason)}</div>`:''}</td><td class="n">${st==='refunded'?kip(b.depRefund??(num(b.deposit)-num(b.depDeduct))):''}${b.depRefundAt?`<div class="mt">${fdt(b.depRefundAt)} · ${esc(t(b.depRefundMethod||''))} · ${esc(nm(b.depRefundBy))}</div>`:''}</td><td class="${st==='toRefund'?'st-cancelled':st==='held'?'st-reserved':st==='refunded'?'st-available':'st-returned'}"><span class="chip">${esc(t('dep_'+st))}</span></td><td>${st==='toRefund'?`<button class="s p" data-act="refund" data-id="${esc(b.id)}">${esc(t('doRefund'))}</button>`:''}</td></tr>`}).join(''):`<tr><td colspan="8" class="empty">${esc(t(got.bookings?'nothing':'loading'))}</td></tr>`)+'</tbody>';
 }
+const sNm=id=>{const m=(S.team||[]).find(x=>x.id===id);return (m&&m.name)||nm(id)};
+const B$=n=>'฿'+Math.round(num(n)).toLocaleString('en-US');
+function slRange(){const P=$('#slP').value,m=$('#slM').value||todayS().slice(0,7),[y,mo]=m.split('-').map(Number);
+ if(P==='all')return ['0000','9999',t('pAll')];if(P==='y')return [`${y}-01`,`${y}-12`,String(y)];
+ if(P==='q'){const q=Math.floor((mo-1)/3);return [`${y}-${pad(q*3+1)}`,`${y}-${pad(q*3+3)}`,`Q${q+1}/${y}`]}return [m,m,m]}
+function slData(){const [a,z]=slRange(),inR=d=>{const k=String(d||'').slice(0,7);return k>=a&&k<=z};
+ const comm=b=>days(b)*num(b.commDay??(S.carcost||{})[b.carId]?.commDay)/(num(b.thbRate)||685);
+ const L=S.bookings.filter(b=>b.agentId&&(b.status==='active'||b.status==='returned')&&inR(b.start));
+ const ids=[...new Set([...(S.team||[]).filter(m=>['sales','admin'].includes(m.role)).map(m=>m.id),...L.map(b=>b.agentId)])];
+ const rows=ids.map(id=>{const X=L.filter(b=>b.agentId===id);return{id,n:X.length,cu:new Set(X.map(b=>b.customerId)).size,d:X.reduce((s,b)=>s+days(b),0),rev:X.reduce((s,b)=>s+total(b)/(num(b.thbRate)||685),0),cm:X.reduce((s,b)=>s+comm(b),0),
+  paid:(S.payouts||[]).filter(p=>p.agentId===id&&p.status==='paid').reduce((s,p)=>s+num(p.thb),0),bo:(S.bonuses||[]).filter(x=>x.agentId===id&&inR(x.at)).reduce((s,x)=>s+num(x.thb),0)}}).sort((p,q)=>q.rev-p.rev||q.d-p.d);
+ return {rows,inR}}
+function rSales(){if(!$('#slM').value)$('#slM').value=todayS().slice(0,7);const {rows,inR}=slData();
+ const T=k=>rows.reduce((s,r)=>s+r[k],0);
+ $('#slK').innerHTML=`<div class="kpi"><small>${esc(t('slTop'))}</small><b>${esc(rows[0]&&rows[0].n?sNm(rows[0].id):'—')}</b></div><div class="kpi"><small>${esc(t('slRev'))}</small><b>${B$(T('rev'))}</b></div><div class="kpi"><small>${esc(t('slComm'))}</small><b>${B$(T('cm'))}</b></div><div class="kpi"><small>${esc(t('bTot'))}</small><b>${B$(T('bo'))}</b></div><div class="kpi"><small>${esc(t('slDays'))}</small><b>${T('d')}</b></div>`;
+ const H=['slRank','slSeller','slBk','slCu','slDays','slRev','slComm','slBonus','slPaid'];
+ $('#slT').innerHTML=rows.length?`<thead><tr>${H.map(h=>`<th>${esc(t(h))}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr><td data-l="${esc(t('slRank'))}"><b>${i+1}</b></td><td data-l="${esc(t('slSeller'))}"><b>${esc(sNm(r.id))}</b></td><td data-l="${esc(t('slBk'))}">${r.n}</td><td data-l="${esc(t('slCu'))}">${r.cu}</td><td data-l="${esc(t('slDays'))}">${r.d}</td><td data-l="${esc(t('slRev'))}">${B$(r.rev)}</td><td data-l="${esc(t('slComm'))}">${B$(r.cm)}</td><td data-l="${esc(t('slBonus'))}">${B$(r.bo)}</td><td data-l="${esc(t('slPaid'))}">${B$(r.paid)}</td></tr>`).join('')}</tbody>`:`<tbody><tr><td class="empty">${esc(t('slNone'))}</td></tr></tbody>`;
+ const BL=[...(S.bonuses||[])].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+ $('#slB').innerHTML=BL.length?BL.map(x=>`<li><span class="tm mt">${fdt(x.at)}</span><span><b>${esc(sNm(x.agentId))}</b> ${B$(x.thb)}<span class="mt"> · ${esc(x.reason||'')} · ${esc(t(x.method||'transfer'))} · ${esc(sNm(x.by))}</span></span></li>`).join(''):`<li class="empty">${esc(t('nothing'))}</li>`;
+ const PL=(S.payouts||[]).filter(p=>p.status==='paid').sort((a,b)=>String(b.paidAt).localeCompare(String(a.paidAt)));
+ $('#slPay').innerHTML=PL.length?PL.map(p=>`<li><span class="tm mt">${fdt(p.paidAt)}</span><span><b>${esc(sNm(p.agentId))}</b> ${B$(p.thb)}<span class="mt"> · ${esc(t(p.method||'transfer'))}${p.payNote?' · '+esc(p.payNote):''}</span></span></li>`).join(''):`<li class="empty">${esc(t('nothing'))}</li>`}
+['slP','slM'].forEach(i=>$('#'+i).addEventListener('change',()=>rSales()));
+$('#addBonus').onclick=()=>{const ag=(S.team||[]).filter(m=>['sales','admin'].includes(m.role));if(!ag.length){toast(t('slNone'),1);return}
+ openForm(t('addBonus').replace('+ ',''),[{k:'agentId',l:'bAgent',type:'select',opts:ag.map(m=>[m.id,m.name||m.id.slice(0,8)]),req:1},{k:'thb',l:'bThb',type:'number',req:1},{k:'reason',l:'bReason',req:1},{k:'method',l:'bMethod',type:'select',opts:MET.map(m=>[m,t(m)])}],{method:'transfer'},async v=>{
+  if(!(num(v.thb)>0)){toast(t('bThb'),1);return false}
+  await W(()=>db.collection('bonuses').doc().set({agentId:v.agentId,thb:Math.round(num(v.thb)),reason:v.reason,method:v.method,at:new Date().toISOString(),by:me||''}),'bonus',`${sNm(v.agentId)} · ฿${Math.round(num(v.thb))}`)})};
+$('#copySl').onclick=()=>{const {rows}=slData(),[,,lab]=slRange();copyText([`EVCNX ${t('salesT')} · ${lab}`,...rows.map((r,i)=>`${i+1}. ${sNm(r.id)} · ${r.n} ${t('slBk')} · ${r.d} ${t('slDays')} · ${t('slRev')} ${B$(r.rev)} · ${t('slComm')} ${B$(r.cm)}${r.bo?` · ${t('slBonus')} ${B$(r.bo)}`:''}`)].join('\n'))};
 function repData(){const m=$('#mon').value||todayS().slice(0,7);const[y,mo]=m.split('-').map(Number);const ms=new Date(y,mo-1,1),me_=new Date(y,mo,1),dim=(me_-ms)/864e5;
  const pays=[],cs=[];S.bookings.forEach(b=>{(b.payments||[]).forEach(p=>{if(String(p.at||'').slice(0,7)===m)pays.push({...p,b})});(b.costs||[]).forEach(c=>{if(String(c.at||'').slice(0,7)===m)cs.push({...c,b})})});
+ (S.bonuses||[]).forEach(x=>{if(String(x.at||'').slice(0,7)===m)cs.push({type:'bonus',amount:Math.round(num(x.thb)*(num(S.rates.thb)||685)),at:x.at,by:x.by,note:x.reason,b:{}})});
  (S.payouts||[]).forEach(p=>{if(p.status==='paid'&&String(p.paidAt||'').slice(0,7)===m)cs.push({type:'commission',amount:Math.round(num(p.thb)*(num(S.rates.thb)||685)),at:p.paidAt,by:p.paidBy,note:'payout',b:{}})});
  const coll=pays.reduce((s,p)=>s+num(p.amount),0),exp=cs.reduce((s,c)=>s+num(c.amount),0);
  const started=S.bookings.filter(b=>b.status!=='cancelled'&&String(b.start).slice(0,7)===m);
@@ -432,6 +467,8 @@ const done=()=>{if(got.cars&&got.customers&&got.bookings){clearTimeout(timer);no
  try{user=await claude.use('user');me=user?await user.id():null;if(me)loadNames([me])}catch(e){user=null}
  db.collection('logs').orderBy('at','desc').limit(500).onSnapshot(s=>{S.logs=s.docs.map(d=>({...d.data(),id:d.id}));loadNames(S.logs.map(l=>l.by).concat(S.bookings.flatMap(b=>(b.costs||[]).map(c=>c.by).concat([b.depRefundBy]))));render()},()=>{});
  for(const k of ['cars','customers','bookings'])db.collection(k).onSnapshot(s=>{S[k]=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache){got[k]=1;done()}render()},er=>{clearTimeout(timer);if(er&&['permission_denied','invalid_argument','unauthenticated'].includes(er.code)){location.replace('staff.html');return}note(t('offline')+' ('+(er&&er.code)+')')});
+ for(const k of ['team','bonuses'])db.collection(k).onSnapshot(s=>{S[k]=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{});
+ db.collection('carcost').onSnapshot(s=>{S.carcost=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));render()},()=>{});
  db.collection('payouts').onSnapshot(s=>{S.payouts=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{});
  db.doc('config/rates').onSnapshot(s=>{if(s.exists)S.rates={...S.rates,...s.data()};render()},()=>{});
 })();
