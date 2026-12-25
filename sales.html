@@ -20,6 +20,8 @@ h1{font:700 26px/1.2 Prompt,"Noto Sans Thai",sans-serif;margin:6px 0 2px}h2{font
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.grow{flex:1}
 button,.btn{font:600 14px "Noto Sans Thai",sans-serif;border:0;border-radius:12px;padding:9px 14px;background:#232b27;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 .lime{background:var(--lime);color:#0b0d0c}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.fg input,.fg select{width:100%}
+select{font:inherit;background:#0f1311;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px}
 input{font:inherit;background:#0f1311;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px}
 label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
 .chip{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px}
@@ -60,6 +62,9 @@ code{font-size:13px;word-break:break-all;color:var(--lime)}
  <div class="row" style="margin-bottom:10px"><button data-wk="-7">◀ ก่อนหน้า</button><button data-wk="0">วันนี้</button><button data-wk="7">ถัดไป ▶</button><span class="grow"></span><span class="lg"><i class="f"></i>ว่าง <i class="p"></i>ว่างบางช่วง <i class="b"></i>ติดจอง</span></div>
  <div class="calw"><table class="cal" id="cal"></table></div><div class="mt" id="calTip" style="min-height:1.5em;margin:8px 2px"></div>
  <h2>ราคาและค่าคอม</h2><div id="carList" class="grid"></div></section>
+<section class="view" id="v-leads"><h1>ลูกค้าของฉัน</h1><p class="sub">ลูกค้าที่ทักแชตหรือโทรมาหาคุณ เพิ่มชื่อและเบอร์ไว้ที่นี่ เมื่อลูกค้าจอง แอดมินจะตรวจแล้วยืนยันให้เป็นลูกค้าของคุณ ค่าคอมนับเมื่อลูกค้ารับรถแล้ว</p>
+ <form id="ldF" class="card"><div class="fg"><div><label for="ldN">ชื่อลูกค้า *</label><input id="ldN" required maxlength="80" autocomplete="off"></div><div><label for="ldP">เบอร์โทร *</label><input id="ldP" type="tel" required maxlength="20" autocomplete="off" placeholder="020 xxxx xxxx"></div><div><label for="ldD">วันที่สนใจเช่า</label><input id="ldD" type="date"></div><div><label for="ldC">รถที่สนใจ</label><select id="ldC"></select></div><div style="grid-column:1/-1"><label for="ldM">หมายเหตุ</label><input id="ldM" maxlength="300" placeholder="เช่น ทักจากเฟซบุ๊ก อยากได้รถไปวังเวียง"></div></div><button class="lime" style="margin-top:12px">+ เพิ่มลูกค้า</button></form>
+ <h2>รายชื่อที่เพิ่มไว้</h2><div id="ldList"></div></section>
 <section class="view" id="v-media"><h1>คอนเทนต์ของร้าน</h1><p class="sub">โพสต์ที่ร้านลงเพจใน 2 สัปดาห์ล่าสุด กดคัดลอกข้อความ แล้วโหลดรูปหรือคลิปไปโพสต์ต่อได้เลย ข้อความจะมีลิงก์จองของคุณต่อท้ายให้ ลูกค้าที่จองผ่านลิงก์นี้จะนับเป็นลูกค้าของคุณ</p>
  <div id="mdList" class="grid"></div></section>
 <section class="view" id="v-me"><h1>ค่าคอมของฉัน</h1><p class="sub">ค่าคอมจะนับเมื่อลูกค้ารับรถแล้ว คิดต่อวันเช่าตามรถแต่ละคัน</p>
@@ -68,7 +73,7 @@ code{font-size:13px;word-break:break-all;color:var(--lime)}
  <div class="row" style="margin:16px 0 10px;align-items:end"><div><label for="mM">เดือน</label><input id="mM" type="month"></div></div>
  <div class="kp" id="kp"></div><h2>ค่าคอมรายวัน</h2><div class="card" id="dayList"></div><h2>ลูกค้าของฉัน</h2><div id="myList"></div><h2>ประวัติค่าคอมทั้งหมด</h2><div class="card" id="ledger"></div></section>
 </main>
-<nav id="nav"><a href="#cars" data-v="cars">🚗 รถว่าง</a><a href="#media" data-v="media">🖼 คอนเทนต์</a><a href="#me" data-v="me">💰 ค่าคอม</a></nav>
+<nav id="nav"><a href="#cars" data-v="cars">🚗 รถว่าง</a><a href="#media" data-v="media">🖼 คอนเทนต์</a><a href="#leads" data-v="leads">👤 ลูกค้า</a><a href="#me" data-v="me">💰 ค่าคอม</a></nav>
 <div class="toast" id="toast"></div>
 <script>
 const $=q=>document.querySelector(q),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),num=x=>Number(x)||0;
@@ -83,8 +88,15 @@ const link=()=>new URL('./?ref='+code,location.href).href;
 function copy(x){(navigator.clipboard?navigator.clipboard.writeText(x):Promise.reject()).then(()=>toast('คัดลอกแล้ว'),()=>window.prompt('คัดลอก',x))}
 const rows=async coll=>{const{data,error}=await sb.from('docs').select('id,data').eq('coll',coll);if(error)throw error;return data.map(r=>({...r.data,id:r.id}))};
 function show(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('#nav').hidden=v==='wait'}
-function route(){if(!S.me){show('wait');return}const v=['cars','media','me'].includes(location.hash.slice(1))?location.hash.slice(1):'cars';show(v);({cars:rCars,media:rMedia,me:rMe})[v]()}
+function route(){if(!S.me){show('wait');return}const v=['cars','leads','media','me'].includes(location.hash.slice(1))?location.hash.slice(1):'cars';show(v);({cars:rCars,leads:rLeads,media:rMedia,me:rMe})[v]()}
 addEventListener('hashchange',route);
+async function rLeads(){const sel=$('#ldC');if(sel.options.length<2)sel.innerHTML='<option value="">— ยังไม่ระบุ —</option>'+S.cars.filter(c=>c.status!=='soon').map(c=>`<option value="${esc(c.id)}">${esc(c.model+' '+(c.plate||''))}</option>`).join('');
+ const{data,error}=await sb.from('leads').select('*').eq('agent_id',uid).order('created_at',{ascending:false});if(error){$('#ldList').innerHTML='<p class="empty">โหลดรายชื่อไม่ได้ ลองเปิดใหม่</p>';return}
+ const ST={new:['wt','รอลูกค้าจอง / รอแอดมินตรวจ'],confirmed:['ok','ยืนยันแล้ว เป็นลูกค้าของคุณ'],rejected:['no','ไม่นับ']};
+ $('#ldList').innerHTML=(data||[]).length?data.map(l=>{const c=S.cars.find(x=>x.id===l.car_id),x=ST[l.status]||ST.new;return `<div class="card" style="margin-bottom:8px"><div class="row"><b class="grow">${esc(l.name)} · ${esc(l.phone)}</b><span class="chip ${x[0]}">${x[1]}</span></div><div class="mt">เพิ่มเมื่อ ${esc(fdt(l.created_at))}${l.want_date?' · สนใจวันที่ '+esc(l.want_date.split('-').reverse().join('/')):''}${c?' · '+esc(c.model):''}${l.note?' · '+esc(l.note):''}</div></div>`}).join(''):'<p class="empty">ยังไม่มีรายชื่อ</p>'}
+$('#ldF').addEventListener('submit',async e=>{e.preventDefault();const name=$('#ldN').value.trim(),phone=$('#ldP').value.trim(),d=phone.replace(/\D/g,'').length;if(!name){toast('ใส่ชื่อลูกค้า');return}if(d<8||d>15){toast('เบอร์โทรไม่ครบ');return}
+ const b=e.target.querySelector('button');b.disabled=true;const{error}=await sb.from('leads').insert({name,phone,want_date:$('#ldD').value||null,car_id:$('#ldC').value||null,note:$('#ldM').value.trim()||null});b.disabled=false;
+ if(error){toast(error.code==='23505'?'คุณเพิ่มเบอร์นี้ไว้แล้ว':'บันทึกไม่ได้ ลองอีกครั้ง');return}e.target.reset();toast('เพิ่มลูกค้าแล้ว');rLeads()});
 const commDay=id=>num(S.me?.comm?.[id]);
 const caption=c=>{const sh=S.shop||{};return [`🚗 ${c.model} ให้เช่า${sh.tag?' · '+sh.tag:''}`,`💰 ในเมือง ${baht(c.dayRate)}/วัน${num(c.dayRateOut)?` · ต่างจังหวัด ${baht(c.dayRateOut)}/วัน`:''}`,num(c.rangeKm)?`🔋 วิ่งได้ ${num(c.rangeKm)} กม. ต่อการชาร์จ`:'',`👥 ${num(c.seats)||5} ที่นั่ง`,sh.about?`✅ ${sh.about}`:'',`📲 จองออนไลน์: ${link()}`,sh.phone?`☎️ ${sh.phone}`:''].filter(Boolean).join('\n')};
 let wk0=0;const DOW=['อา','จ','อ','พ','พฤ','ศ','ส'];
