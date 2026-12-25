@@ -77,7 +77,7 @@
           const nid = rid(); const { error } = await sb.from('docs').insert({ coll, id: nid, data: v });
           if (error) throw err(error); LS.set('ev-req', { id: nid, phone: v.phone || '' }); fire(coll); return;
         }
-        const { error } = await sb.from('docs').upsert({ coll, id, data: v }); if (error) throw err(error); fire(coll);
+        const { error } = coll === 'logs' ? await sb.from('docs').insert({ coll, id, data: v }) : await sb.from('docs').upsert({ coll, id, data: v }); if (error) throw err(error); fire(coll);
       },
       async update(v) {
         const { data, error } = await sb.rpc('doc_patch', { c: coll, i: id, patch: v });
