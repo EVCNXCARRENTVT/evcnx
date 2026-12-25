@@ -309,7 +309,7 @@ function slData(){const [a,z]=slRange(),inR=d=>{const k=String(d||'').slice(0,7)
  const rows=ids.map(id=>{const X=L.filter(b=>b.agentId===id);return{id,n:X.length,cu:new Set(X.map(b=>b.customerId)).size,d:X.reduce((s,b)=>s+days(b),0),rev:X.reduce((s,b)=>s+total(b)/(num(b.thbRate)||685),0),cm:X.reduce((s,b)=>s+comm(b),0),
   paid:(S.payouts||[]).filter(p=>p.agentId===id&&p.status==='paid').reduce((s,p)=>s+num(p.thb),0),bo:(S.bonuses||[]).filter(x=>x.agentId===id&&inR(x.at)).reduce((s,x)=>s+num(x.thb),0)}}).sort((p,q)=>q.rev-p.rev||q.d-p.d);
  return {rows,inR}}
-function rSales(){if(!$('#slM').value)$('#slM').value=todayS().slice(0,7);const {rows,inR}=slData();
+function rSales(){if(!$('#slM').value)$('#slM').value=todayS().slice(0,7);$('#addBonus').hidden=(S.team||[]).find(m=>m.id===me)?.role!=='owner';const {rows,inR}=slData();
  const T=k=>rows.reduce((s,r)=>s+r[k],0);
  $('#slK').innerHTML=`<div class="kpi"><small>${esc(t('slTop'))}</small><b>${esc(rows[0]&&rows[0].n?sNm(rows[0].id):'—')}</b></div><div class="kpi"><small>${esc(t('slRev'))}</small><b>${B$(T('rev'))}</b></div><div class="kpi"><small>${esc(t('slComm'))}</small><b>${B$(T('cm'))}</b></div><div class="kpi"><small>${esc(t('bTot'))}</small><b>${B$(T('bo'))}</b></div><div class="kpi"><small>${esc(t('slDays'))}</small><b>${T('d')}</b></div>`;
  const H=['slRank','slSeller','slBk','slCu','slDays','slRev','slComm','slBonus','slPaid'];
