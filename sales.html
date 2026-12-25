@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="th">
+<head><script>window.EV_SITE="staff"</script><script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script><script src="evdb.js"></script><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b0d0c"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EVCNX ทีมขาย</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&family=Prompt:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0d0c;--card:#151a18;--line:#26302b;--ink:#f2f5f3;--mute:#9aa6a0;--lime:#7ed957;--bad:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans Thai",system-ui,sans-serif;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:#060807;border-bottom:1px solid var(--line)}
+.hb{max-width:1100px;margin:auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
+.logo{height:30px;width:auto}.brand{margin-right:auto;display:flex;align-items:center;gap:8px}.brand small{color:var(--mute)}
+main{max-width:1100px;margin:auto;padding:16px}
+h1{font:700 26px/1.2 Prompt,"Noto Sans Thai",sans-serif;margin:6px 0 2px}h2{font:600 18px Prompt,"Noto Sans Thai",sans-serif;margin:22px 0 10px}
+.sub,.mt{color:var(--mute)}.sub{margin:0 0 14px}.mt{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.grow{flex:1}
+button,.btn{font:600 14px "Noto Sans Thai",sans-serif;border:0;border-radius:12px;padding:9px 14px;background:#232b27;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.lime{background:var(--lime);color:#0b0d0c}
+input{font:inherit;background:#0f1311;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.chip{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px}
+.ok{background:#1d3a1f;color:var(--lime)}.no{background:#3a1d1d;color:#ffb3b3}.wt{background:#3a321d;color:#ffd479}
+.pic{aspect-ratio:16/10;border-radius:12px;background:#000 center/cover;margin:-4px -4px 10px;display:grid;place-items:center;font-size:44px}
+.price{font:700 22px Prompt,sans-serif;color:var(--lime)}
+.cap{white-space:pre-wrap;font-size:14px;background:#0f1311;border-radius:10px;padding:8px 10px;max-height:9em;overflow:auto;margin:8px 0}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.kp .card b{display:block;font:700 22px Prompt,sans-serif}.kp .card:first-child{background:#18301a}
+nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:520px;margin:auto;background:rgba(20,26,24,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:24px;display:flex;padding:6px;z-index:6;border:1px solid var(--line)}
+nav a{flex:1;text-align:center;text-decoration:none;color:var(--mute);font-size:13px;font-weight:600;padding:9px 4px;border-radius:18px}nav a.on{background:#000;color:var(--lime)}
+.steps{display:flex;gap:4px;margin:8px 0 4px}.steps i{flex:1;height:6px;border-radius:4px;background:#26302b}.steps i.on{background:var(--lime)}.stl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.view{display:none}.view.on{display:block}
+.empty{color:var(--mute);text-align:center;padding:24px 0}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#000;color:#fff;border:1px solid var(--line);padding:10px 16px;border-radius:12px;opacity:0;transition:.2s;z-index:9;pointer-events:none}.toast.on{opacity:1}
+code{font-size:13px;word-break:break-all;color:var(--lime)}
+@media(max-width:480px){.kp .card b{font-size:18px}.logo{height:24px}}
+</style>
+</head>
+<body>
+<header><div class="hb"><div class="brand"><img class="logo" src="logo-wide.png" alt="EVCNX Vientiane"><small>ทีมขาย</small></div><button id="outB" type="button" onclick="EV_SIGNOUT()">ออกจากระบบ</button></div></header>
+<main>
+<section class="view" id="v-wait"><h1>รอเจ้าของร้านเปิดสิทธิ์</h1><p class="sub">ลงทะเบียนเรียบร้อยแล้ว แจ้งเจ้าของร้านให้ตั้งคุณเป็น "ทีมขาย" แล้วเปิดหน้านี้ใหม่</p><button class="lime" onclick="location.reload()">โหลดใหม่</button></section>
+<section class="view" id="v-cars"><h1>รถว่าง</h1><p class="sub">เลือกวันที่ลูกค้าต้องการ แล้วดูว่าคันไหนว่าง ราคาเท่าไร ค่าคอมของคุณเท่าไร</p>
+ <div class="row" style="margin-bottom:14px;align-items:end"><div><label for="aS">รับรถ</label><input id="aS" type="datetime-local"></div><div><label for="aE">คืนรถ</label><input id="aE" type="datetime-local"></div></div>
+ <div id="carList" class="grid"></div></section>
+<section class="view" id="v-media"><h1>คลังรูป/คลิป</h1><p class="sub">ดาวน์โหลดรูป คัดลอกข้อความ แล้วนำไปโพสต์ได้เลย ข้อความมีลิงก์จองของคุณอยู่แล้ว ลูกค้าที่จองผ่านลิงก์นี้จะนับเป็นลูกค้าของคุณ</p>
+ <div id="mdList" class="grid"></div></section>
+<section class="view" id="v-me"><h1>ค่าคอมของฉัน</h1><p class="sub">ค่าคอมจะนับเมื่อลูกค้ารับรถแล้ว คิดต่อวันเช่าตามรถแต่ละคัน</p>
+ <h2 style="margin-top:6px">ลิงก์จองของฉัน</h2><div class="card"><div class="row"><code class="grow" id="myLink"></code><button class="lime" data-copy="link">คัดลอก</button></div><div class="mt" style="margin-top:6px">ส่งลิงก์นี้ให้ลูกค้า ถ้าลูกค้าส่งคำขอจองผ่านลิงก์นี้ภายใน 30 วัน ระบบจะนับเป็นลูกค้าของคุณ</div></div>
+ <h2>ยอดค่าคอม</h2><div class="card" id="balBox"></div><div id="poList"></div>
+ <div class="row" style="margin:16px 0 10px;align-items:end"><div><label for="mM">เดือน</label><input id="mM" type="month"></div></div>
+ <div class="kp" id="kp"></div><h2>ลูกค้าของฉัน</h2><div id="myList"></div></section>
+</main>
+<nav id="nav"><a href="#cars" data-v="cars">🚗 รถว่าง</a><a href="#media" data-v="media">🖼 รูป/คลิป</a><a href="#me" data-v="me">💰 ค่าคอม</a></nav>
+<div class="toast" id="toast"></div>
+<script>
+const $=q=>document.querySelector(q),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),num=x=>Number(x)||0;
+const S={cars:[],photos:{},media:[],busy:[],rates:{thb:685},shop:{},me:null};let sb,uid='',code='';
+function toast(m){const e=$('#toast');e.textContent=m;e.className='toast on';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='toast',2400)}
+const pad=n=>String(n).padStart(2,'0'),dstr=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,loc=d=>dstr(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+const fdt=s=>{const d=new Date(s);return isNaN(d)?'':`${pad(d.getDate())}/${pad(d.getMonth()+1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const days=b=>{const a=new Date(b.start),z=new Date(b.end);if(isNaN(a)||isNaN(z))return 1;return Math.max(1,Math.ceil((z-a)/864e5-0.0417))};
+const RT=()=>num(S.rates.thb)||685,baht=(k,r)=>'฿'+Math.round(num(k)/(num(r)||RT())).toLocaleString('en-US');
+const pic=c=>S.photos[c.id]?.img||'';
+const link=()=>new URL('./?ref='+code,location.href).href;
+function copy(x){(navigator.clipboard?navigator.clipboard.writeText(x):Promise.reject()).then(()=>toast('คัดลอกแล้ว'),()=>window.prompt('คัดลอก',x))}
+const rows=async coll=>{const{data,error}=await sb.from('docs').select('id,data').eq('coll',coll);if(error)throw error;return data.map(r=>({...r.data,id:r.id}))};
+function show(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('#nav').hidden=v==='wait'}
+function route(){if(!S.me){show('wait');return}const v=['cars','media','me'].includes(location.hash.slice(1))?location.hash.slice(1):'cars';show(v);({cars:rCars,media:rMedia,me:rMe})[v]()}
+addEventListener('hashchange',route);
+const commDay=id=>num(S.me?.comm?.[id]);
+const caption=c=>{const sh=S.shop||{};return [`🚗 ${c.model} ให้เช่า${sh.tag?' · '+sh.tag:''}`,`💰 ในเมือง ${baht(c.dayRate)}/วัน${num(c.dayRateOut)?` · ต่างจังหวัด ${baht(c.dayRateOut)}/วัน`:''}`,num(c.rangeKm)?`🔋 วิ่งได้ ${num(c.rangeKm)} กม. ต่อการชาร์จ`:'',`👥 ${num(c.seats)||5} ที่นั่ง`,sh.about?`✅ ${sh.about}`:'',`📲 จองออนไลน์: ${link()}`,sh.phone?`☎️ ${sh.phone}`:''].filter(Boolean).join('\n')};
+function rCars(){if(!$('#aS').value){const n=new Date();n.setMinutes(0,0,0);n.setHours(n.getHours()+1);$('#aS').value=loc(n);$('#aE').value=loc(new Date(+n+864e5))}
+ const a=new Date($('#aS').value),z=new Date($('#aE').value);if(!(z>a)){$('#carList').innerHTML='<p class="empty">วันคืนรถต้องหลังวันรับรถ</p>';return}
+ const L=S.cars.filter(c=>c.status!=='soon').map(c=>{const hit=S.busy.filter(b=>b.carId===c.id&&a<new Date(b.end)&&z>new Date(b.start));return{c,hit,free:!hit.length&&c.status!=='maintenance'}}).sort((x,y)=>y.free-x.free);
+ $('#carList').innerHTML=L.length?L.map(({c,hit,free})=>`<div class="card"><div class="pic" style="${pic(c)?`background-image:url('${esc(pic(c))}')`:''}">${pic(c)?'':'🚗'}</div><div class="row"><b class="grow">${esc(c.model)} <span class="mt">${esc(c.plate||'')}</span></b><span class="chip ${free?'ok':'no'}">${free?'ว่าง':'ไม่ว่าง'}</span></div>
+  ${hit.length?`<div class="mt">ติดจอง: ${hit.map(b=>esc(fdt(b.start)+' – '+fdt(b.end))).join(', ')}</div>`:c.status==='maintenance'?'<div class="mt">อยู่ระหว่างซ่อมบำรุง</div>':''}
+  <div class="row" style="margin-top:8px"><span class="grow"><span class="price">${baht(c.dayRate)}</span><span class="mt">/วัน ในเมือง</span>${num(c.dayRateOut)?`<br><span class="mt">ต่างจังหวัด ${baht(c.dayRateOut)}/วัน</span>`:''}</span><span style="text-align:right"><span class="mt">ค่าคอมคุณ</span><br><b>${commDay(c.id)?baht(commDay(c.id))+'/วัน':'—'}</b></span></div>
+  <div class="row" style="margin-top:10px"><button data-copy="car" data-id="${esc(c.id)}">คัดลอกข้อความโพสต์</button>${pic(c)?`<a class="btn" href="${esc(pic(c))}" download="${esc(c.model)}.jpg">ดาวน์โหลดรูป</a>`:''}</div></div>`).join(''):'<p class="empty">ยังไม่มีรถ</p>'}
+['aS','aE'].forEach(i=>$('#'+i).addEventListener('input',rCars));
+function rMedia(){const M=[...S.media].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+ const md=M.map(m=>{const cap=(m.caption||'')+(m.caption?'\n':'')+'📲 จองออนไลน์: '+link();return `<div class="card">${m.type==='vid'?`<a class="pic" href="${esc(m.url)}" target="_blank" rel="noopener" style="text-decoration:none">▶️</a>`:`<div class="pic" style="background-image:url('${esc(m.img)}')"></div>`}<div class="cap">${esc(cap)}</div><div class="row"><button class="lime" data-copy="md" data-id="${esc(m.id)}">คัดลอกข้อความ</button>${m.type==='vid'?`<a class="btn" href="${esc(m.url)}" target="_blank" rel="noopener">เปิดคลิป</a>`:`<a class="btn" href="${esc(m.img)}" download="evcnx-${esc(m.id)}.jpg">ดาวน์โหลด</a>${navigator.canShare?`<button data-share="${esc(m.id)}">แชร์</button>`:''}`}</div></div>`});
+ const cars=S.cars.filter(c=>pic(c)&&c.status!=='soon').map(c=>`<div class="card"><div class="pic" style="background-image:url('${esc(pic(c))}')"></div><div class="cap">${esc(caption(c))}</div><div class="row"><button class="lime" data-copy="car" data-id="${esc(c.id)}">คัดลอกข้อความ</button><a class="btn" href="${esc(pic(c))}" download="${esc(c.model)}.jpg">ดาวน์โหลด</a></div></div>`);
+ $('#mdList').innerHTML=[...md,...cars].join('')||'<p class="empty">ยังไม่มีรูปหรือคลิป</p>'}
+const B=n=>'฿'+Math.round(num(n)).toLocaleString('en-US');
+function rBal(){const m=S.me,bal=Math.floor(num(m.earned)-num(m.out)),P=m.payouts||[],pend=P.find(p=>p.status==='requested');
+ $('#balBox').innerHTML=`<div class="row"><span class="grow"><span class="mt">ถอนได้</span><br><span class="price">${B(Math.max(0,bal))}</span></span><button class="lime" id="wdB" ${pend||bal<=0?'disabled style="opacity:.5"':''}>แจ้งถอนค่าคอม</button></div><div class="mt" style="margin-top:6px">ค่าคอมทั้งหมด ${B(m.earned)} · โอนแล้ว ${B(P.filter(p=>p.status==='paid').reduce((s,p)=>s+num(p.thb),0))}${pend?` · รอโอน ${B(pend.thb)}`:''}</div>${pend?'<div class="mt" style="margin-top:4px">ส่งคำขอถอนแล้ว รอแอดมินโอนเงิน</div>':''}`;
+ $('#poList').innerHTML=P.length?'<h2>ประวัติการถอน</h2>'+P.map(p=>`<div class="card" style="margin-bottom:8px"><div class="row"><b class="grow">${B(p.thb)}</b><span class="chip ${p.status==='paid'?'ok':'wt'}">${p.status==='paid'?'โอนแล้ว':'รอโอน'}</span></div><div class="mt">แจ้งถอน ${esc(fdt(p.reqAt))}${p.paidAt?` · โอนแล้ว ${esc(fdt(p.paidAt))}`:''}${p.method?` · ${esc(p.method)}`:''}${p.payNote?` · ${esc(p.payNote)}`:''}</div></div>`).join(''):''}
+async function reloadMe(){const{data}=await sb.rpc('sales_me');if(data)S.me=data}
+document.addEventListener('click',async e=>{if(e.target.id!=='wdB')return;const bal=Math.floor(num(S.me.earned)-num(S.me.out));const note=window.prompt(`แจ้งถอน ${B(bal)}\nใส่ช่องทางรับเงิน เช่น ชื่อธนาคารและเลขบัญชี หรือเบอร์ OnePay`,'');if(note===null)return;
+ e.target.disabled=true;const{error}=await sb.rpc('sales_withdraw',{note});if(error){toast(error.message);e.target.disabled=false;return}toast('ส่งคำขอถอนแล้ว');await reloadMe();rMe()});
+function rMe(){rBal();$('#myLink').textContent=link();if(!$('#mM').value)$('#mM').value=dstr(new Date()).slice(0,7);const mo=$('#mM').value;
+ const L=(S.me.rows||[]).filter(r=>String(r.start).slice(0,7)===mo),C=L.filter(r=>r.status!=='reserved');
+ const amt=C.reduce((s,r)=>s+days(r)*num(r.commDay)/(num(r.thbRate)||RT()),0);
+ $('#kp').innerHTML=`<div class="card"><span class="mt">ค่าคอม</span><b>฿${Math.round(amt).toLocaleString('en-US')}</b></div><div class="card"><span class="mt">ลูกค้า</span><b>${new Set(C.map(r=>r.cust+r.id)).size}</b></div><div class="card"><span class="mt">วันเช่า</span><b>${C.reduce((s,r)=>s+days(r),0)}</b></div>`;
+ const car=id=>S.cars.find(c=>c.id===id);
+ $('#myList').innerHTML=L.length?L.map(r=>{const c=car(r.carId),ok=r.status!=='reserved';return `<div class="card" style="margin-bottom:10px"><div class="row"><b class="grow">${esc(r.cust||'ลูกค้า')} · ${esc(c?.model||'')}</b><span class="chip ${ok?'ok':'wt'}">${r.status==='reserved'?'ยืนยันแล้ว รอรับรถ':r.status==='active'?'รับรถแล้ว กำลังเช่า':'คืนรถแล้ว'}</span></div><div class="steps">${[0,1,2].map(i=>`<i class="${i<=({reserved:0,active:1,returned:2}[r.status]??0)?'on':''}"></i>`).join('')}</div><div class="stl"><span>ยืนยันการจอง</span><span>รับรถ / กำลังเช่า</span><span>คืนรถ</span></div><div class="mt">${esc(fdt(r.start))} → ${esc(fdt(r.end))} · ${days(r)} วัน</div><div class="row" style="margin-top:4px"><span class="grow mt">${days(r)} วัน × ${baht(r.commDay,r.thbRate)}</span><b>${ok?baht(days(r)*num(r.commDay),r.thbRate):'<span class="mt">ยังไม่นับ</span>'}</b></div></div>`}).join(''):'<p class="empty">เดือนนี้ยังไม่มีลูกค้าของคุณ</p>'}
+$('#mM').addEventListener('change',rMe);
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(b){const k=b.dataset.copy,id=b.dataset.id;
+  if(k==='link')copy(link());else if(k==='car'){const c=S.cars.find(x=>x.id===id);if(c)copy(caption(c))}else{const m=S.media.find(x=>x.id===id);if(m)copy((m.caption||'')+(m.caption?'\n':'')+'📲 จองออนไลน์: '+link())}return}
+ const sh=e.target.closest('[data-share]');if(sh){const m=S.media.find(x=>x.id===sh.dataset.share);if(!m)return;try{const bl=await (await fetch(m.img)).blob(),f=new File([bl],'evcnx.jpg',{type:'image/jpeg'}),txt=(m.caption||'')+'\n📲 '+link();if(navigator.canShare({files:[f]}))await navigator.share({files:[f],text:txt});else copy(txt)}catch(_){}}});
+(async()=>{try{
+ const user=await claude.use('user');uid=await user.id();sb=window.EV_SB;code=String(uid||'').slice(0,8);
+ const [cars,photos,cfg]=await Promise.all([rows('cars'),rows('photos'),rows('config')]);S.cars=cars;S.photos=Object.fromEntries(photos.map(p=>[p.id,p]));
+ const rt=cfg.find(x=>x.id==='rates');if(rt)S.rates=rt;S.shop=cfg.find(x=>x.id==='shop')||{};
+ const{data:me}=await sb.rpc('sales_me');S.me=me||null;
+ if(!S.me){const{data:t}=await sb.from('docs').select('id,data').eq('coll','team').eq('id',uid);
+  if(t&&t[0]&&['owner','admin','driver','account','marketing'].includes(t[0].data.role)){location.replace('staff.html');return}
+  if(!t||!t.length){const u=(await sb.auth.getUser()).data.user;await sb.from('docs').insert({coll:'team',id:uid,data:{name:(u?.user_metadata?.name)||(u?.email||'').split('@')[0],role:'',seenAt:new Date().toISOString(),via:'sales'}})}
+  route();return}
+ const [bz,md]=await Promise.all([sb.rpc('car_busy'),rows('media').catch(()=>[])]);S.busy=bz.data||[];S.media=md;
+ route();
+ setInterval(async()=>{const{data}=await sb.rpc('car_busy');if(data){S.busy=data;if(location.hash==='#cars'||!location.hash)rCars()}},120000);
+}catch(er){document.querySelector('main').innerHTML='<p class="empty">เชื่อมต่อไม่ได้ ลองเปิดใหม่อีกครั้ง</p>';console.error(er)}})();
+</script>
+</body>
+</html>
