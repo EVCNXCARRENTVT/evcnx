@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="th">
+<head><script>window.EV_SITE="staff"</script><script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script><script src="evdb.js"></script><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b0d0c"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EVCNX เจ้าของรถร่วม</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&family=Noto+Sans+Lao:wght@400;600;700&family=Prompt:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0d0c;--card:#151a18;--line:#26302b;--ink:#f2f5f3;--mute:#9aa6a0;--lime:#7ed957;--bad:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans Thai","Noto Sans Lao",system-ui,sans-serif;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:#060807;border-bottom:1px solid var(--line)}
+.hb{max-width:1100px;margin:auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
+.logo{height:30px;width:auto}.brand{margin-right:auto;display:flex;align-items:center;gap:8px}.brand small{color:var(--mute)}
+main{max-width:1100px;margin:auto;padding:16px}
+h1{font:700 26px/1.2 Prompt,"Noto Sans Thai","Noto Sans Lao",sans-serif;margin:6px 0 2px}h2{font:600 18px Prompt,"Noto Sans Thai","Noto Sans Lao",sans-serif;margin:22px 0 10px}
+.sub,.mt{color:var(--mute)}.sub{margin:0 0 14px}.mt{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.grow{flex:1}
+button,.btn{font:600 14px "Noto Sans Thai","Noto Sans Lao",sans-serif;border:0;border-radius:12px;padding:9px 14px;background:#232b27;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.lime{background:var(--lime);color:#0b0d0c}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.fg input,.fg select{width:100%}
+select{font:inherit;background:#0f1311;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px}
+input{font:inherit;background:#0f1311;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.chip{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px}
+.ok{background:#1d3a1f;color:var(--lime)}.no{background:#3a1d1d;color:#ffb3b3}.wt{background:#3a321d;color:#ffd479}
+.pic{aspect-ratio:16/10;border-radius:12px;background:#000 center/cover;margin:-4px -4px 10px;display:grid;place-items:center;font-size:44px}
+.price{font:700 22px Prompt,sans-serif;color:var(--lime)}
+.cap{white-space:pre-wrap;font-size:14px;background:#0f1311;border-radius:10px;padding:8px 10px;max-height:9em;overflow:auto;margin:8px 0}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.kp .card b{display:block;font:700 22px Prompt,sans-serif}.kp .card:first-child{background:#18301a}
+nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:520px;margin:auto;background:rgba(20,26,24,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:24px;display:flex;padding:6px;z-index:6;border:1px solid var(--line)}
+nav a{flex:1;text-align:center;text-decoration:none;color:var(--mute);font-size:13px;font-weight:600;padding:9px 4px;border-radius:18px}nav a.on{background:#000;color:var(--lime)}
+.steps{display:flex;gap:4px;margin:8px 0 4px}.steps i{flex:1;height:6px;border-radius:4px;background:#26302b}.steps i.on{background:var(--lime)}.stl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.calw{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.cal{border-collapse:separate;border-spacing:0;font-size:12px;min-width:100%}
+.cal th,.cal td{padding:0;text-align:center;border-bottom:1px solid var(--line)}
+.cal thead th{position:sticky;top:0;background:#0f1311;padding:6px 2px;font-weight:600;color:var(--mute);min-width:38px;line-height:1.2}
+.cal thead th.td{color:var(--lime)}.cal thead th.we{color:#ffb3b3}
+.cal th.car,.cal td.car{position:sticky;left:0;z-index:1;background:#101513;text-align:left;padding:6px 8px;min-width:118px;max-width:130px;border-right:1px solid var(--line)}
+.cal td.car b{display:block;font-size:13px;line-height:1.2}.cal td.car small{color:var(--mute)}
+.cal td.d{height:46px;cursor:pointer}.cal td.d i{display:block;margin:4px 2px;height:36px;border-radius:7px}
+.d i.f,.lg i.f{background:#1f5a2a}.d i.p,.lg i.p{background:repeating-linear-gradient(135deg,#1f5a2a 0 6px,#7a2a2a 6px 12px)}.d i.b,.lg i.b{background:#7a2a2a}.d i.m{background:#333}
+.lg{font-size:12px;color:var(--mute);display:flex;gap:6px;align-items:center}.lg i{display:inline-block;width:14px;height:14px;border-radius:4px}
+.post{padding:0;overflow:hidden}.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:4px;padding:4px;background:#000}.gal>div{position:relative;aspect-ratio:1}.gal img,.gal video{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block;background:#111}
+.gal a.dl{position:absolute;right:4px;bottom:4px;background:rgba(0,0,0,.75);color:#fff;border-radius:8px;padding:3px 7px;font-size:12px;text-decoration:none}
+.post .pb{padding:12px}
+.ln{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.ln:last-child{border:0}.ln .pl{color:var(--lime);font-weight:700;white-space:nowrap}.ln .mi{color:#ffb3b3;font-weight:700;white-space:nowrap}
+.view{display:none}.view.on{display:block}
+.empty{color:var(--mute);text-align:center;padding:24px 0}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#000;color:#fff;border:1px solid var(--line);padding:10px 16px;border-radius:12px;opacity:0;transition:.2s;z-index:9;pointer-events:none}.toast.on{opacity:1}
+code{font-size:13px;word-break:break-all;color:var(--lime)}
+@media(max-width:480px){.kp .card b{font-size:18px}.logo{height:24px}}
+</style>
+</head>
+<body>
+<header><div class="hb"><div class="brand"><img class="logo" src="logo-wide.png" alt="EVCNX Vientiane"><small data-t="brand"></small></div><select id="lang" aria-label="Language" style="min-height:36px;padding:4px 8px"><option value="th">ไทย</option><option value="lo">ລາວ</option><option value="en">English</option></select><button id="outB" type="button" onclick="EV_SIGNOUT()" data-t="out"></button></div></header>
+<main>
+<section class="view" id="v-wait"><h1 data-t="waitT"></h1><p class="sub" data-t="waitS"></p><button class="lime" onclick="location.reload()" data-t="reload"></button></section>
+<section class="view" id="v-cars"><h1 data-t="cars"></h1><div id="carList" class="grid"></div></section>
+<section class="view" id="v-money"><h1 data-t="income"></h1><p class="sub" data-t="note"></p><div class="kp" id="kp"></div><h2 data-t="rentals"></h2><div class="card" id="rentList"></div><h2 data-t="pays"></h2><div class="card" id="payList"></div></section>
+</main>
+<nav id="nav"><a href="#cars" data-v="cars">🚗 <span data-t="cars"></span></a><a href="#money" data-v="money">💰 <span data-t="income"></span></a></nav>
+<script>
+const DICT={"title":["EVCNX เจ้าของรถร่วม","EVCNX ເຈົ້າຂອງລົດຮ່ວມ","EVCNX Partner"],"brand":["เจ้าของรถร่วม","ເຈົ້າຂອງລົດຮ່ວມ","Partner"],"out":["ออกจากระบบ","ອອກຈາກລະບົບ","Sign out"],"waitT":["รอเจ้าของร้านเปิดสิทธิ์","ລໍຖ້າເຈົ້າຂອງຮ້ານອະນຸມັດ","Waiting for approval"],"waitS":["ลงทะเบียนแล้ว แจ้งเจ้าของร้านให้อนุมัติคุณเป็นเจ้าของรถร่วมและผูกรถของคุณ","ລົງທະບຽນແລ້ວ ແຈ້ງເຈົ້າຂອງຮ້ານໃຫ້ອະນຸມັດ ແລະ ຜູກລົດຂອງທ່ານ","You are registered. Ask the shop owner to approve you as a partner and link your cars."],"reload":["โหลดใหม่","ໂຫຼດໃໝ່","Reload"],"cars":["รถของฉัน","ລົດຂອງຂ້ອຍ","My cars"],"noCars":["ยังไม่มีรถที่ผูกกับบัญชีนี้","ຍັງບໍ່ມີລົດທີ່ຜູກກັບບັນຊີນີ້","No cars linked yet"],"free":["ว่าง","ຫວ່າງ","Free"],"rented":["ลูกค้ากำลังเช่า","ລູກຄ້າກຳລັງເຊົ່າ","Rented now"],"booked":["มีคิวจอง","ມີຄິວຈອງ","Booked"],"closed":["ปิดคิว","ປິດຄິວ","Closed"],"maint":["ซ่อมบำรุง","ສ້ອມແປງ","Maintenance"],"queue":["คิวของรถ","ຄິວຂອງລົດ","Schedule"],"noQueue":["ยังไม่มีคิวจอง","ຍັງບໍ່ມີຄິວ","No upcoming bookings"],"share":["ส่วนแบ่งของคุณ","ສ່ວນແບ່ງຂອງທ່ານ","Your share"],"perDay":["ต่อวันเช่า","ຕໍ່ມື້ເຊົ່າ","per rental day"],"ofRent":["ของค่าเช่า","ຂອງຄ່າເຊົ່າ","of the rent"],"notSet":["ยังไม่ได้ตั้ง","ຍັງບໍ່ໄດ້ຕັ້ງ","not set"],"income":["รายได้ของฉัน","ລາຍຮັບຂອງຂ້ອຍ","My income"],"month":["เดือนนี้","ເດືອນນີ້","This month"],"earned":["รายได้ทั้งหมด","ລາຍຮັບທັງໝົດ","Total earned"],"paid":["โอนให้แล้ว","ໂອນໃຫ້ແລ້ວ","Paid to you"],"due":["ค้างจ่าย","ຄ້າງຈ່າຍ","Balance due"],"note":["นับเมื่อลูกค้ารับรถแล้ว ตามการเช่าที่ส่งมอบหลังผูกรถกับบัญชีของคุณ","ນັບເມື່ອລູກຄ້າຮັບລົດແລ້ວ ສຳລັບການເຊົ່າຫຼັງຜູກລົດກັບບັນຊີຂອງທ່ານ","Counted once the customer collects the car, for rentals handed over after the car was linked to you."],"rentals":["การเช่าแต่ละครั้ง","ການເຊົ່າແຕ່ລະຄັ້ງ","Each rental"],"noRent":["ยังไม่มีรายได้","ຍັງບໍ່ມີລາຍຮັບ","No income yet"],"days":["วัน","ມື້","days"],"going":["กำลังเช่า","ກຳລັງເຊົ່າ","renting"],"done":["คืนรถแล้ว","ສົ່ງຄືນແລ້ວ","returned"],"pays":["ประวัติการโอน","ປະຫວັດການໂອນ","Payment history"],"noPays":["ยังไม่มีการโอน","ຍັງບໍ່ມີການໂອນ","No payments yet"],"err":["เชื่อมต่อไม่ได้ ลองเปิดใหม่อีกครั้ง","ເຊື່ອມຕໍ່ບໍ່ໄດ້ ລອງເປີດໃໝ່","Can’t connect, try again"]};
+let LI=0;try{LI=Math.max(0,['th','lo','en'].indexOf(localStorage.getItem('evcnx-lang')||'th'))}catch(e){}
+const L=k=>(DICT[k]||[k])[LI]||k,$=q=>document.querySelector(q),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),num=x=>Number(x)||0;
+document.documentElement.lang=['th','lo','en'][LI];document.title=L('title');document.querySelectorAll('[data-t]').forEach(e=>e.textContent=L(e.dataset.t));
+$('#lang').value=['th','lo','en'][LI];$('#lang').addEventListener('change',e=>{try{localStorage.setItem('evcnx-lang',e.target.value)}catch(_){}location.reload()});
+const pad=n=>String(n).padStart(2,'0'),fdt=s=>{const d=new Date(s);return isNaN(d)?'':`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`},B=n=>(num(n)<0?'−':'')+'฿'+Math.abs(Math.round(num(n))).toLocaleString('en-US');
+let ME=null,sb;
+function show(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('#nav').hidden=v==='wait'}
+const rate=c=>c.type==='pct'?(num(c.pct)?num(c.pct)+'% '+L('ofRent'):L('notSet')):(num(c.dayThb)?B(c.dayThb)+' '+L('perDay'):L('notSet'));
+function stat(c){const now=new Date(),B_=c.busy||[],cur=B_.find(b=>b.kind==='rented')||B_.find(b=>new Date(b.start)<=now&&new Date(b.end)>now);
+ if(cur)return cur.kind==='closed'?['wt','closed']:cur.kind==='rented'?['no','rented']:['wt','booked'];
+ return c.status==='maintenance'?['wt','maint']:['ok','free']}
+function rCars(){$('#carList').innerHTML=ME.cars.length?ME.cars.map(c=>{const[k,w]=stat(c);return `<div class="card"><div class="row"><b class="grow">${esc(c.model)} <span class="mt">${esc(c.plate||'')}</span></b><span class="chip ${k}">${esc(L(w))}</span></div><div class="mt" style="margin-top:4px">${esc(L('share'))}: ${esc(rate(c))}</div><h2 style="font-size:15px;margin:12px 0 4px">${esc(L('queue'))}</h2>${(c.busy||[]).length?c.busy.map(b=>`<div class="ln"><span>${esc(fdt(b.start))} → ${esc(fdt(b.end))}</span><span class="mt">${esc(L(b.kind))}</span></div>`).join(''):`<div class="mt">${esc(L('noQueue'))}</div>`}</div>`}).join(''):`<p class="empty">${esc(L('noCars'))}</p>`}
+function rMoney(){const d=new Date(),M=d.getFullYear()+'-'+pad(d.getMonth()+1),R=ME.rows||[],mon=R.filter(r=>String(r.start).startsWith(M)).reduce((s,r)=>s+num(r.thb),0),due=num(ME.earned)-num(ME.paid);
+ $('#kp').innerHTML=[['month',mon],['earned',ME.earned],['paid',ME.paid],['due',due]].map(([k,v])=>`<div class="card"><span class="mt">${esc(L(k))}</span><b>${B(v)}</b></div>`).join('');
+ $('#rentList').innerHTML=R.length?R.map(r=>{const c=ME.cars.find(x=>x.id===r.carId);return `<div class="ln"><span>${esc(c?c.model+' '+(c.plate||''):r.carId)}<br><span class="mt">${esc(fdt(r.start))} → ${esc(fdt(r.end))} · ${num(r.days)} ${esc(L('days'))}${num(r.pct)?' · '+num(r.pct)+'%':''} · ${esc(L(r.status==='active'?'going':'done'))}</span></span><span class="pl">+${B(r.thb)}</span></div>`}).join(''):`<p class="empty" style="padding:8px">${esc(L('noRent'))}</p>`;
+ $('#payList').innerHTML=(ME.pays||[]).length?ME.pays.map(p=>`<div class="ln"><span>${esc(fdt(p.at))}<br><span class="mt">${esc([p.method,p.note].filter(Boolean).join(' · '))}</span></span><span class="pl">${B(p.thb)}</span></div>`).join(''):`<p class="empty" style="padding:8px">${esc(L('noPays'))}</p>`}
+function route(){if(!ME){show('wait');return}const v=location.hash==='#money'?'money':'cars';show(v);v==='money'?rMoney():rCars()}
+addEventListener('hashchange',route);
+(async()=>{try{
+ const user=await claude.use('user'),uid=await user.id();sb=window.EV_SB;
+ const{data,error}=await sb.rpc('partner_me');if(error)throw error;ME=data||null;
+ if(!ME){const{data:t}=await sb.from('docs').select('id,data').eq('coll','team').eq('id',uid);const r=t&&t[0]&&t[0].data.role;
+  if(r==='sales'){location.replace('sales.html');return}if(['owner','admin','driver','account','marketing'].includes(r)){location.replace('staff.html');return}
+  if(!t||!t.length){const u=(await sb.auth.getUser()).data.user;await sb.from('docs').insert({coll:'team',id:uid,data:{name:(u?.user_metadata?.name)||(u?.email||'').split('@')[0],role:'',want:'partner',seenAt:new Date().toISOString(),via:'partner'}})}}
+ route();
+ if(ME)setInterval(async()=>{const{data}=await sb.rpc('partner_me');if(data){ME=data;route()}},60000);
+}catch(er){document.querySelector('main').innerHTML=`<p class="empty">${esc(L('err'))}</p>`;console.error(er)}})();
+</script>
+</body>
+</html>
